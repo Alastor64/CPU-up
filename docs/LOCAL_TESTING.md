@@ -1,13 +1,13 @@
-# 本地 IPC 测试和综合
+# 本地面积综合和功能验证
 
-分支 `codex/ipc-prefetch-20261212` 基于 `39a0eac`，包含四槽流式预取、重定向当拍取指、直接译码、ROB 退休槽位复用及 LSU 和 AXI 读地址直送。D-cache 为 4 KiB。所有工程内命令均从仓库根目录执行。
+分支 `codex/area-20261213` 基于 `cdac9c2`。四个 I-cache bank 合计 4 KiB，D-cache 为 1 KiB。已提交的标量 RTL 同时用于仿真和综合。下列命令均在仓库根目录执行。
 
 ## 1. 代码和环境
 
 新克隆：
 
 ```bash
-git clone --branch codex/ipc-prefetch-20261212 --recurse-submodules https://github.com/suisdavid/CPU.git
+git clone --branch codex/area-20261213 --recurse-submodules https://github.com/suisdavid/CPU.git
 cd CPU
 ```
 
@@ -15,8 +15,8 @@ cd CPU
 
 ```bash
 git fetch origin
-git switch codex/ipc-prefetch-20261212
-git pull --ff-only origin codex/ipc-prefetch-20261212
+git switch codex/area-20261213
+git pull --ff-only origin codex/area-20261213
 git submodule update --init --recursive
 ```
 
@@ -53,12 +53,12 @@ sta -version
 
 使用包含修复的 Dockerfile 后重新执行上面的两条 `docker build` 命令即可；正常可复用未变化的缓存层，不需要 `--no-cache`。修复后的 OpenSTA 配置日志应显示 `IPO/LTO: disabled for CPU image (GCC 13 workaround)`。此改动只涉及 OpenSTA 工具构建，不改动 CPU RTL、Yosys/ABC 或工艺库。
 
-## 2. IPC
+## 2. 功能验证和性能回归
 
-仓库已提交生成好的四提交 RTL。未修改 Chisel 时可直接构建仿真器；修改过 Chisel 时先重新生成：
+未修改 Chisel 时可以直接构建仿真器。修改后用以下命令重新生成与提交文件相同格式的 RTL。
 
 ```bash
-scala-cli run CPU-chisel --server=false --jvm system -M cpu2026.Generate
+scala-cli run CPU-chisel --server=false --jvm system -M cpu2026.Generate -- --synth
 ```
 
 构建并运行官方六个性能用例：
@@ -71,7 +71,7 @@ make perf APPIMAGE= SIM=build/local/sim MAX_CYCLES=100000000 LATENCY=10 \
 
 默认集合由 `testcases/perf_*` 自动发现，包含且仅包含 `perf_median`、`perf_multiply`、`perf_qsort`、`perf_rsort`、`perf_towers` 和 `perf_vvadd`。`config.mk` 不再配置 correctness 程序作为默认 IPC benchmark。
 
-`SIM=` 复用构建好的仿真器。2026-12-12 使用 `LATENCY=10`、`MAX_CYCLES=100000000` 重测基线与候选，六项官方性能几何平均 IPC 从 **0.87541023 增至 1.13614484（+29.78%）**。测试集固定在 `29f980727f7d99a1842a58f34091c7579ba3fe85`。逐项结果和对照见 [性能记录](../CPU-chisel/PERFORMANCE.md)。
+`SIM=` 复用构建好的仿真器。面积版在 `LATENCY=10`、`MAX_CYCLES=100000000` 下的六项几何平均 IPC 为 **0.9690**。测试集固定在 `29f980727f7d99a1842a58f34091c7579ba3fe85`。逐项结果见[性能记录](../CPU-chisel/PERFORMANCE.md)。
 
 只运行一个官方性能用例：
 
@@ -79,7 +79,11 @@ make perf APPIMAGE= SIM=build/local/sim MAX_CYCLES=100000000 LATENCY=10 \
 make perf APPIMAGE= SIM=build/local/sim Case=perf_qsort MAX_CYCLES=100000000 LATENCY=10
 ```
 
-### 条件分支方向预测准确率
+### 可选的内部统计
+
+以下内部统计依赖 Verilator 保留的信号名和位布局。默认的综合版可能返回 `available=0` 或无分支样本，不能将缺失的计数解释为零。旧的 `CPU_STATS` 对打包 ROB 和发射缓冲区位宽的假设也不适用于面积版。正确性检查、总周期数和 IPC 均不依赖这些统计。
+
+#### 条件分支方向预测准确率
 
 正常仿真器支持可选的 `PREDICTOR_STATS=1` 统计。下面命令使用相同官方六项和 `LATENCY=10`，检查退出答案并打印每项的已提交条件分支数、误预测数、taken 比例、local/gshare 准确率及 chooser 数据：
 
@@ -112,9 +116,11 @@ python3 tests/regression.py --sim build/stress-local/sim --stress
 AXI_WRITE_DEPTH=4 python3 tests/regression.py --sim build/stress-local/sim --stress
 AXI_WRITE_DEPTH=4 AXI_B_DELAY=1000 AXI_WRITE_ON_B=1 python3 tests/regression.py --sim build/stress-local/sim --stress
 AXI_READ_DEPTH=1 python3 tests/regression.py --sim build/stress-local/sim --stress --seeds 0
+AXI_READ_DEPTH=1 AXI_WRITE_DEPTH=4 AXI_B_DELAY=1000 AXI_WRITE_ON_B=1 \
+  python3 tests/regression.py --sim build/stress-local/sim --stress --seeds 256
 ```
 
-`AXI_WRITE_DEPTH` 控制从机允许的未完成写响应数，默认 1；`AXI_B_DELAY` 默认 LATENCY+1，再叠加随机延迟；设置 `AXI_WRITE_ON_B` 后内存直到 B 握手才更新，用于检测 load 是否越过尚未完成的写回。仿真器 stderr 的 `max_outstanding_writes` 是实际覆盖数，不能用配置深度代替。每组完整回归为 21 个程序、6,786 项检查；定向程序为 1,766 项。
+`AXI_WRITE_DEPTH` 控制从机允许的未完成写响应数，默认 1；`AXI_B_DELAY` 默认 LATENCY+1，再叠加随机延迟；设置 `AXI_WRITE_ON_B` 后内存直到 B 握手才更新，用于检测 load 是否越过尚未完成的写回。仿真器 stderr 的 `max_outstanding_writes` 是实际覆盖数，不能用配置深度代替。默认回归为 21 个程序、6,786 项检查。单个定向程序为 1,766 项。最后一组叠加读写限制，包含 257 个程序、66,022 项检查。
 
 要核对预取合并、失效和总线覆盖，可用下面的命令直接读取压力仿真器的 stderr。计数器仅适用于默认的四取指 bank、四个 load 槽位和当前 RTL 信号布局。`available=0` 表示内部信号不可用。
 
@@ -148,65 +154,65 @@ for case_dir in testcases/correctness_*; do
 done
 ```
 
-本版 `correctness_tak` 为 837,775 周期。Verilator 5.032 与 chiseltest 6 配合时，模块测试若缺少 `__pch.h.fast` 或 `__pch.h.slow`，可在命令前加 `MAKEFLAGS='VK_PCH_I_FAST= VK_PCH_I_SLOW='`。本轮使用此设置通过 CommitterTests 和 LsuTests。
+本版 `correctness_tak` 为 994,852 周期。Verilator 5.032 与 chiseltest 6 配合时，模块测试若缺少 `__pch.h.fast` 或 `__pch.h.slow`，可在命令前加 `MAKEFLAGS='VK_PCH_I_FAST= VK_PCH_I_SLOW='`。本轮三个模块测试入口均通过。
 
-## 3. 课程默认综合：面积和时序
+## 3. 整机面积
 
-### 有边界的 FakeRAM 估算（历史准备记录）
-
-以下为 2026-11-29 的准备阶段记录。2026-12-12 未进行新的整机综合。历史使用 Docker `cpu2026-local`：Yosys 0.63 (`70a11c6bf`)、sv2v 0.0.13、Verilator 5.020、OpenSTA 3.1.0、Python 3.12.3。当前容器可用内存约 7.2 GiB，低于历史默认扁平化综合被杀的环境，**不能保证全设计综合在20分钟内完成，因此本次没有启动全量 Yosys/ABC 综合**。
-
-可以只生成 RTL、elaboration 和 RAM 清单；这些步骤本次耗时约139秒：
+使用与课程 `MODE=opt` 相同的扁平化、单元库、FakeRAM 和 ABC 映射命令。面积流程只需要 Yosys、ABC、sv2v 和五个 ASAP7 RVT TT 库文件，无须安装 OpenSTA。
 
 ```bash
-scala-cli run CPU-chisel tests/GenerateArea.scala --server=false --jvm system \
-  -M cpu2026.GenerateArea -- build/area-current-input
-timeout 240 python3 tests/measure_area.py --mode hierarchy --prepare-only \
-  --filelist build/area-current-input/filelist.f --out build/area-current \
+scala-cli run CPU-chisel --server=false --jvm system -M cpu2026.Generate -- --synth
+python3 tests/measure_area.py --mode opt \
+  --filelist build/area-input/filelist.f --out build/area \
   --yosys yosys --abc yosys-abc --sv2v sv2v --asap7-lib /opt/asap7/lib
+cmp build/area/opt/student_top.v verilog/generated/student_top.sv
+python3 - <<'PYCODE'
+import json
+from pathlib import Path
+a = json.loads(Path("build/area/opt/report.json").read_text())["area"]
+for k in ("combinational_area_um2", "sequential_area_um2", "sram_area_um2", "area_um2"):
+    print(k, round(a[k], 2))
+print("remaining_um2", round(36000 - a["area_um2"], 2))
+PYCODE
 ```
 
-准备结果位于 `build/area-current/hierarchy/`，其中 `elaborated.json` 用于核对实际 SRAM 实例，`ram/manifest.json` 包含 FakeRAM 模型。当前256 sets/4-way配置的SRAM估算为 **11,265.52 µm²**。该数值不包含标准单元逻辑，不能当作CPU总面积；完整面积和频率仍需在内存充足且能证明20分钟内完成的平台上执行后续综合。
+`--synth` 从 Chisel 生成无聚合的 `build/area-input/student_top.sv`，再通过 `sv2v -D SYNTHESIS` 写入 `verilog/generated/student_top.sv`。单独传 `--area` 只生成前者和对应的 filelist。不传参数会生成保留聚合类型的调试 RTL 并覆盖提交路径，之后需要重跑 `--synth` 才能复现本次测试。
 
-### 课程默认综合
+`report.json` 中的 `area_um2` 已包含 SRAM。脚本先检查映射网表，再独立逐实例求和并与 Yosys 统计核对。`--prepare-only` 会停在生成综合脚本的步骤，单独从 `ram/manifest.json` 只能估算存储宏面积。每次运行用独立输出目录，避免多份映射争用内存。
 
-不能直接把当前包含聚合类型的提交 RTL 交给 Yosys 前端。先从同一 Chisel 源码生成无聚合 RTL，再用 sv2v 规范化语法，不修改 CPU 配置和架构：
+### 诊断映射
+
+默认 ABC 长时间停在 `&dch -f` 时，可以改用 `flat-nodch` 单独诊断。它沿用相同的扁平化、单元库、FakeRAM 和 2 ns 目标，省略 Yosys 0.63 默认脚本中生成等价逻辑选择的 `&dch -f`。其余映射及面积核对保持不变。**此结果仅作诊断，课程评测应使用上面的 `opt`。** 两种模式写入独立目录，内存紧张时建议顺序运行。
 
 ```bash
-scala-cli run CPU-chisel tests/GenerateArea.scala --server=false --jvm system \
-  -M cpu2026.GenerateArea -- build/local-area-input
-sv2v -D SYNTHESIS build/local-area-input/student_top.sv \
-  > build/local-area-input/student_top.v
-printf 'student_top.v\n' > build/local-area-input/yosys.f
+python3 tests/measure_area.py --mode flat-nodch \
+  --filelist build/area-input/filelist.f --out build/area \
+  --yosys yosys --abc yosys-abc --sv2v sv2v --asap7-lib /opt/asap7/lib
+cmp build/area/flat-nodch/student_top.v verilog/generated/student_top.sv
+python3 -c 'import json; print(json.load(open("build/area/flat-nodch/report.json"))["area"]["area_um2"])'
 ```
 
-运行课程原有 `MODE=opt` 综合及 OpenSTA：
+### 可选的时序检查
+
+课程的完整流程可以直接使用仓库中的 `verilog/filelist.f`。安装 OpenSTA 后运行以下命令。
 
 ```bash
+mkdir -p build
 make synth APPIMAGE= YOSYS=yosys ABC=yosys-abc STA=sta \
-  ASAP7_LIB=/opt/asap7/lib \
-  FILELIST=build/local-area-input/yosys.f \
+  ASAP7_LIB=/opt/asap7/lib FILELIST=verilog/filelist.f \
   SYNTH_OUT=build/local-synth MODE=opt CLOCK_PERIOD_NS=2.0 \
   | tee build/local-synth.log
 ```
 
-**只有成功执行到结束才有完整结果。** 输出为：
-
-- `build/local-synth/opt/report.txt`：面积与时序摘要。
-- `build/local-synth/opt/report.json`：完整结构化报告。
-- `build/local-synth/opt/mapped.v`：映射网表。
-- `build/local-synth/opt/timing.rpt`：时序路径。
-- `build/local-synth/opt/synth.log`：综合日志。
-
-此前约 9.7 GiB 环境中的默认扁平化流程曾被 SIGKILL 终止，疑似内存不足；所需峰值内存尚未确认。应给 Docker/虚拟机更充足的内存，不能保证未经实测的内存容量一定足够。`CLOCK_PERIOD_NS=2.0` 是目标，不代表已经达到 500 MHz。
+完成后查看 `build/local-synth/opt/report.json` 和 `timing.rpt`。本次仅核对映射面积。2 ns 是 ABC 的目标周期，实际频率仍需时序分析。
 
 ## 4. 可续跑的层次化面积流程（可选）
 
-该流程保留层次、跳过 `opt_hier`，逐模块清理并映射。**它不等同于默认 `MODE=opt` 的课程评测结果，不运行 OpenSTA。** 最终全设计映射与面积汇总尚未跑完，本次按用户要求停止，不声称端到端通过。
-
-先执行上面的 `GenerateArea` 命令，随后：
+下列旧工具可在资源受限时分阶段分析。保留层次会改变跨模块的优化机会，所得面积与 `MODE=opt` 需分别记录。下面的命令不运行 OpenSTA。
 
 ```bash
+scala-cli run CPU-chisel tests/GenerateArea.scala --server=false --jvm system \
+  -M cpu2026.GenerateArea -- build/local-area-input
 python3 tests/measure_area.py --mode hierarchy --prepare-only \
   --filelist build/local-area-input/filelist.f --out build/local-area \
   --yosys yosys --abc yosys-abc --sv2v sv2v --asap7-lib /opt/asap7/lib

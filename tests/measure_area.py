@@ -36,8 +36,9 @@ def main():
     parser.add_argument("--asap7-lib", type=Path, required=True)
     parser.add_argument("--filelist", type=Path, default=ROOT / "verilog/filelist.f")
     parser.add_argument("--out", type=Path, default=ROOT / "build/area")
-    parser.add_argument("--mode", choices=("opt", "diagnose", "hierarchy"), default="opt",
-                        help="hierarchy preserves modules without the course opt_hier pass")
+    parser.add_argument("--mode", choices=("opt", "diagnose", "hierarchy", "flat-nodch"),
+                        default="opt", help="hierarchy preserves module boundaries without "
+                        "opt_hier. flat-nodch skips ABC choice synthesis for diagnostics only.")
     parser.add_argument("--prepare-only", action="store_true",
                         help="Prepare elaboration, SRAM models and synth.ys for checkpointed runs")
     args = parser.parse_args()
@@ -68,13 +69,22 @@ def main():
     library_args = " ".join("-liberty " + quote(p) for p in libs)
     all_library_args = " ".join("-liberty " + quote(p) for p in [*libs, *ram_libs])
     seq = next(p for p in libs if "_SEQ_" in p.name)
+    synth_flags = {"opt": " -flatten", "diagnose": " -hieropt",
+                   "hierarchy": "", "flat-nodch": " -flatten"}
+    abc_command = "abc"
+    if args.mode == "flat-nodch":
+        # Yosys 0.63 liberty script with only the expensive &dch -f step omitted.
+        # Keep this in a separate output directory and label the non-course result.
+        print("Diagnostic only: flat-nodch skips &dch -f. Use opt for course area.", flush=True)
+        abc_command += (" -script +strash;&get,-n;&fraig,-x;&put;scorr;dc2;dretime;"
+                        "retime,-o,-D,2000;strash;&get,-n;&nf,-D,2000;&put")
     commands = [
         "read_json " + quote(prepared), "read_verilog " + quote(wrappers),
         *library_reads, "hierarchy -check -top student_top",
-        "synth -top student_top -noabc" + {"opt": " -flatten", "diagnose": " -hieropt", "hierarchy": ""}[args.mode],
+        "synth -top student_top -noabc" + synth_flags[args.mode],
         "check -assert", "select -assert-none a:init t:$dlatch* t:$_DLATCH*",
         "dfflibmap -liberty " + quote(seq),
-        "abc -exe " + quote(abc) + " " + library_args + " -D 2000",
+        abc_command + " -exe " + quote(abc) + " " + library_args + " -D 2000",
         "clean", "delete t:$scopeinfo", "clean -purge",
         "hilomap -hicell TIEHIx1_ASAP7_75t_R H -locell TIELOx1_ASAP7_75t_R L",
         "check -assert -mapped",

@@ -28,16 +28,39 @@ object ModuleTests extends App {
   }
   println(s"PASS multiplier: ${vectors.size} consecutive requests and flush")
   test(new Divider,Seq(VerilatorBackendAnnotation)){d=>
-    d.io.valid.poke(0.U);d.io.clear_valid.poke(false.B)
-    for(t<-0 until vectors.size+32){
-      if(t>=32){val(a,b,q)=vectors(t-32);val want=if(b==0){if(q)mask else a}else if(q)a/b else a%b;d.io.ready.expect((t-31).U);d.io.c.expect(want.U)}
-      if(t<vectors.size){val(a,b,q)=vectors(t);d.io.a.poke(a.U);d.io.b.poke(b.U);d.io.op.poke(q.B);d.io.valid.poke((t+1).U)}else d.io.valid.poke(0.U)
-      d.clock.step()
+    d.clock.setTimeout(0)
+    d.io.clear_valid.poke(false.B)
+    // Hold a second request throughout each division. Only accepted owners
+    // may receive a result, 32 cycles after acceptance.
+    def request(index:Int):Unit={
+      val (a,b,q)=vectors(index)
+      d.io.a.poke(a.U);d.io.b.poke(b.U);d.io.op.poke(q.B)
+      d.io.valid.poke((index%2+1).U)
     }
+    request(0)
+    for(t<-vectors.indices){
+      val (a,b,q)=vectors(t)
+      val owner=(t%2+1).U
+      val want=if(b==0){if(q)mask else a}else if(q)a/b else a%b
+      d.clock.step()
+      d.io.received.expect(owner);d.io.ready.expect(0.U)
+      if(t+1<vectors.size)request(t+1) else d.io.valid.poke(0.U)
+      for(i<-2 to 32){
+        d.clock.step()
+        d.io.received.expect(0.U)
+        if(i!=32)d.io.ready.expect(0.U)
+      }
+      d.io.ready.expect(owner);d.io.c.expect(want.U)
+    }
+    d.clock.step();d.io.ready.expect(0.U)
+    request(2);d.clock.step();d.io.received.expect(1.U)
+    d.io.valid.poke(0.U);d.clock.step(12)
     d.io.clear_valid.poke(true.B);d.clock.step();d.io.ready.expect(0.U);d.io.received.expect(0.U)
-    d.io.clear_valid.poke(false.B);d.clock.step(32);d.io.ready.expect(0.U)
+    d.io.clear_valid.poke(false.B)
+    for(_<-0 until 32){d.clock.step();d.io.ready.expect(0.U)}
   }
-  println(s"PASS divider: ${vectors.size} consecutive requests and flush")
+  println(s"PASS divider: ${vectors.size} quotient/remainder results, backpressure and mid-request flush")
+  val tagMask=(1 << Config.CPUConfig.tagBits)-1
   test(new ALU(0),Seq(VerilatorBackendAnnotation)){d=>
     d.io.valid_num.poke(0.U);d.io.clear_valid.poke(false.B);d.io.clear_id.poke(0.S);d.io.squash_valid.poke(false.B)
     d.io.cdbs.foreach{c=>c.valid.poke(false.B);c.id.poke(0.U);c.dest.poke(0.S);c.value.poke(0.U)}
@@ -47,41 +70,41 @@ object ModuleTests extends App {
     for(k<-0 until 40){
       // A younger ready entry can execute while the older entry is waiting.
       d.io.valid_num.poke(2.U)
-      d.io.rs(0).id.poke((10*k+1).U);d.io.rs(0).q1.poke((1000+k).S);d.io.rs(0).v2.poke(7.U)
-      d.io.rs(1).id.poke((10*k+2).U);d.io.rs(1).v1.poke(11.U);d.io.rs(1).v2.poke(13.U)
+      d.io.rs(0).id.poke(((3*k+1)&tagMask).U);d.io.rs(0).q1.poke(((3*k)&tagMask).S);d.io.rs(0).v2.poke(7.U)
+      d.io.rs(1).id.poke(((3*k+2)&tagMask).U);d.io.rs(1).v1.poke(11.U);d.io.rs(1).v2.poke(13.U)
       d.clock.step();d.io.valid_num.poke(0.U)
-      d.io.out_cdb.valid.expect(true.B);d.io.out_cdb.id.expect((10*k+2).U);d.io.out_cdb.value.expect(24.U)
+      d.io.out_cdb.valid.expect(true.B);d.io.out_cdb.id.expect(((3*k+2)&tagMask).U);d.io.out_cdb.value.expect(24.U)
       d.clock.step()
-      d.io.cdbs(0).valid.poke(true.B);d.io.cdbs(0).id.poke((1000+k).U);d.io.cdbs(0).value.poke(9.U)
-      d.io.out_cdb.valid.expect(true.B);d.io.out_cdb.id.expect((10*k+1).U);d.io.out_cdb.value.expect(16.U)
+      d.io.cdbs(0).valid.poke(true.B);d.io.cdbs(0).id.poke(((3*k)&tagMask).U);d.io.cdbs(0).value.poke(9.U)
+      d.io.out_cdb.valid.expect(true.B);d.io.out_cdb.id.expect(((3*k+1)&tagMask).U);d.io.out_cdb.value.expect(16.U)
       d.clock.step();d.io.cdbs(0).valid.poke(false.B);d.io.out_cdb.valid.expect(false.B)
     }
     // A killed DIV still owns this ALU's MDU response tag. Retain an older
     // waiting ADD, and do not let the stale DIV response complete a new DIV.
     d.io.clear_valid.poke(true.B);d.clock.step();d.io.clear_valid.poke(false.B)
     d.io.valid_num.poke(2.U)
-    d.io.rs(0).type_.poke(OP_TYPE.OP_ADD);d.io.rs(0).id.poke(1001.U)
-    d.io.rs(0).q1.poke(7000.S);d.io.rs(0).q2.poke((-1).S);d.io.rs(0).v2.poke(7.U)
-    d.io.rs(1).type_.poke(OP_TYPE.OP_DIVU);d.io.rs(1).id.poke(1002.U)
+    d.io.rs(0).type_.poke(OP_TYPE.OP_ADD);d.io.rs(0).id.poke(63.U)
+    d.io.rs(0).q1.poke(62.S);d.io.rs(0).q2.poke((-1).S);d.io.rs(0).v2.poke(7.U)
+    d.io.rs(1).type_.poke(OP_TYPE.OP_DIVU);d.io.rs(1).id.poke(0.U)
     d.io.rs(1).q1.poke((-1).S);d.io.rs(1).q2.poke((-1).S)
     d.io.rs(1).v1.poke(1000.U);d.io.rs(1).v2.poke(7.U)
     d.clock.step();d.io.valid_num.poke(0.U);d.aluIO.out_div_valid.expect(true.B)
     d.clock.step();d.aluIO.div_received.poke(1.U)
-    d.io.squash_valid.poke(true.B);d.io.clear_id.poke(1001.S)
+    d.io.squash_valid.poke(true.B);d.io.clear_id.poke(63.S)
     d.clock.step();d.io.squash_valid.poke(false.B);d.aluIO.div_received.poke(0.U)
-    d.io.cdbs(0).valid.poke(true.B);d.io.cdbs(0).id.poke(7000.U);d.io.cdbs(0).value.poke(9.U)
+    d.io.cdbs(0).valid.poke(true.B);d.io.cdbs(0).id.poke(62.U);d.io.cdbs(0).value.poke(9.U)
     d.io.valid_num.poke(1.U);d.io.rs(0).type_.poke(OP_TYPE.OP_DIVU)
-    d.io.rs(0).id.poke(1004.U);d.io.rs(0).q1.poke((-1).S)
+    d.io.rs(0).id.poke(1.U);d.io.rs(0).q1.poke((-1).S)
     d.io.rs(0).v1.poke(1000.U);d.io.rs(0).v2.poke(7.U)
     d.clock.step();d.io.valid_num.poke(0.U);d.io.cdbs(0).valid.poke(false.B)
     d.aluIO.div_valid.poke(1.U);d.aluIO.div_res.poke(999.U);d.io.out_cdb.valid.expect(false.B)
     d.clock.step();d.aluIO.div_valid.poke(0.U)
-    d.io.out_cdb.valid.expect(true.B);d.io.out_cdb.id.expect(1001.U);d.io.out_cdb.value.expect(16.U)
+    d.io.out_cdb.valid.expect(true.B);d.io.out_cdb.id.expect(63.U);d.io.out_cdb.value.expect(16.U)
     d.clock.step();d.aluIO.out_div_valid.expect(true.B)
     d.clock.step();d.aluIO.div_received.poke(1.U)
     d.clock.step();d.aluIO.div_received.poke(0.U)
     d.aluIO.div_valid.poke(1.U);d.aluIO.div_res.poke(142.U)
-    d.io.out_cdb.valid.expect(true.B);d.io.out_cdb.id.expect(1004.U);d.io.out_cdb.value.expect(142.U)
+    d.io.out_cdb.valid.expect(true.B);d.io.out_cdb.id.expect(1.U);d.io.out_cdb.value.expect(142.U)
     d.clock.step();d.aluIO.div_valid.poke(0.U);d.io.out_cdb.valid.expect(false.B)
   }
   println("PASS reservation station: younger ready issue, wakeup, and 40 ring wrap rounds")
@@ -116,6 +139,29 @@ object LsuTests extends App {
     def pending(id:Int,addr:Int):Int={enqueue(id,addr);d.clock.step();ack()}
     def response(slot:Int,value:BigInt):Unit={
       d.lsuIO.addr_valid.poke(true.B);d.lsuIO.addr_id.poke(slot.U);d.lsuIO.addr_value.poke(value.U)
+    }
+    // Both the physical ROB and the six-bit sequence wrap here. The store
+    // after the load is live but younger, and must not override any byte.
+    for(width<-Seq(1,2,4);delta<-(-4 to 4)++Seq(-8,8,256)){
+      fresh()
+      d.lsuIO.l.poke((ROBWidth-2).U);d.lsuIO.r.poke(3.U)
+      def store(id:Int,addr:Int,n:Int,value:Long):Unit={
+        val rb=d.lsuIO.robs(id%ROBWidth)
+        rb.id.poke(id.U);rb.type_.poke(n.S);rb.dest.poke(addr.S)
+        rb.value.poke(value.U);rb.ready.poke(true.B)
+      }
+      store(62,0x2000,4,0x44332211L)
+      store(63,0x2001,1,0xaaL)
+      store(0,0x2000+delta,width,0x88776655L)
+      store(2,0x2000,4,0xffffffffL)
+      var expected=0x4433aa11L
+      for(i<-0 until width if i+delta>=0 && i+delta<4){
+        val shift=8*(i+delta)
+        expected=(expected & ~(255L<<shift)) | (((0x88776655L>>(8*i))&255L)<<shift)
+      }
+      enqueue(1,0x2000)
+      d.lsuIO.out_valid.expect(false.B);d.io.out_cdb.valid.expect(true.B)
+      d.io.out_cdb.id.expect(1.U);d.io.out_cdb.value.expect(expected.U)
     }
     // Handshake immediately after address generation, before a slot request
     // would normally appear. The accepted request must not be sent again.
@@ -157,7 +203,7 @@ object LsuTests extends App {
       d.lsuIO.r.poke(1.U);d.lsuIO.robs(0).id.poke(10.U);d.lsuIO.robs(0).type_.poke(4.S)
       d.io.rs(0).type_.poke(OP_TYPE.OP_SW);d.io.rs(0).id.poke(10.U)
       d.io.rs(0).v1.poke("h1000".U);d.io.rs(0).dest.poke(0.S)
-      d.io.rs(0).q1.poke((if(known)-1 else 98).S);d.io.rs(0).q2.poke(99.S)
+      d.io.rs(0).q1.poke((if(known)-1 else 4).S);d.io.rs(0).q2.poke(5.S)
       d.io.rs(1).id.poke(20.U);d.io.rs(1).v1.poke(loadAddr.U)
       d.io.valid_num.poke(2.U);d.clock.step();d.io.valid_num.poke(0.U);d.clock.step()
       d.lsuIO.out_valid.expect((!blocked).B)
@@ -172,9 +218,10 @@ object LsuTests extends App {
     d.io.cdbs(ALU_NUM).valid.poke(false.B);d.lsuIO.robs(0).ready.poke(true.B)
     d.clock.step();d.lsuIO.out_valid.expect(true.B);d.lsuIO.out_addr.expect("h1004".U)
 
-    fresh();val older=pending(10,0x1000);val younger=pending(30,0x1004)
-    d.io.squash_valid.poke(true.B);d.io.clear_id.poke(20.S)
-    response(older,123);d.io.out_cdb.valid.expect(true.B);d.io.out_cdb.id.expect(10.U)
+    // Producer 63 precedes the redirect at tag 0, while tag 1 is squashed.
+    fresh();val older=pending(63,0x1000);val younger=pending(1,0x1004)
+    d.io.squash_valid.poke(true.B);d.io.clear_id.poke(0.S)
+    response(older,123);d.io.out_cdb.valid.expect(true.B);d.io.out_cdb.id.expect(63.U)
     d.clock.step();d.io.squash_valid.poke(false.B)
     response(younger,456);d.io.out_cdb.valid.expect(false.B)
     d.clock.step();d.lsuIO.addr_valid.poke(false.B)

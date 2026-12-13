@@ -54,7 +54,7 @@
   "measurement_date": "2026-11-24",
   "verilator": "5.020",
   "command": "python3 scripts/testcase.py --kind perf --sim build/sim --max-cycles 100000000 --latency 10",
-  "latest_measurement_key": "stream_prefetch_2026_12_12",
+  "latest_measurement_key": "area_2026_12_13",
   "local_optimization_2026_12_10": {
     "baseline_commit": "32831f3c00246ab498acb37cf50a9895cf0abd9f",
     "branch": "codex/ipc-verified-20261210",
@@ -1994,6 +1994,355 @@
           "gshare_selected": 0.0,
           "disagreements": 0.89
         }
+      }
+    }
+  },
+  "area_2026_12_13": {
+    "scala": "2.13.12",
+    "chisel": "6.4.0",
+    "firtool": "1.62.0",
+    "verilator": "5.032",
+    "latency": 10,
+    "max_cycles": 100000000,
+    "testcases_commit": "29f980727f7d99a1842a58f34091c7579ba3fe85",
+    "instructions_source": "Unmodified official testcase metrics.json; includes final MMIO store",
+    "branch": "codex/area-20261213",
+    "measurement_date": "2026-12-13",
+    "baseline_commit": "cdac9c2f7ad812d5970c8a3f059fec95de13cb39",
+    "rtl_sha256": "b15d110c6c71f563de92b5bf626a8a01637248a7f4b0d79ea15577de208f2556",
+    "scala_area_output_sha256": "f27bc6382fc27ea661f4158c776df5ad0b1c3d0a546ec447aeaa5e30419ddae2",
+    "simulator_sha256": "783cbe28abce845e3a39f2e80e28b6aea4177c5c53e085ee00227a4e364be95d",
+    "stress_simulator_sha256": "56680560f3686baf0a85e4f5672e49f6ebfed28b794d985718bcc1f3f3fb8b2d",
+    "baseline_rtl_sha256": "662b53750107f48f03555972e6d5086265d76819e79b4a49917c9227589cc639",
+    "baseline_normalized_sha256": "cd1c8f66b3d01ba8e922765783f970339a3d766a7e76423ae840fca2920ce7e3",
+    "baseline_retested_this_round": false,
+    "baseline_ipc_source": "stream_prefetch_2026_12_12",
+    "baseline_geomean_ipc": 1.1361448430217393,
+    "geomean_ipc": 0.9690373545677179,
+    "relative_gain_percent": -14.708290890937391,
+    "cases": [
+      {
+        "case": "perf_median",
+        "dynamic_instructions": 6961,
+        "cycles": 8570,
+        "ipc": 0.8122520420070012,
+        "passed": true
+      },
+      {
+        "case": "perf_multiply",
+        "dynamic_instructions": 21722,
+        "cycles": 11720,
+        "ipc": 1.8534129692832764,
+        "passed": true
+      },
+      {
+        "case": "perf_qsort",
+        "dynamic_instructions": 139900,
+        "cycles": 163667,
+        "ipc": 0.8547844098077193,
+        "passed": true
+      },
+      {
+        "case": "perf_rsort",
+        "dynamic_instructions": 195719,
+        "cycles": 224028,
+        "ipc": 0.8736363311728891,
+        "passed": true
+      },
+      {
+        "case": "perf_towers",
+        "dynamic_instructions": 5278,
+        "cycles": 6018,
+        "ipc": 0.8770355599867066,
+        "passed": true
+      },
+      {
+        "case": "perf_vvadd",
+        "dynamic_instructions": 4524,
+        "cycles": 5387,
+        "ipc": 0.8397995173565992,
+        "passed": true
+      }
+    ],
+    "cache": {
+      "icache_total_data_bytes": 4096,
+      "dcache_data_bytes": 1024,
+      "ways": 4,
+      "sets_per_bank": 64,
+      "word_bytes": 4,
+      "replacement": "tree PLRU"
+    },
+    "configuration": {
+      "issue_width": 4,
+      "retire_width": 4,
+      "rob_entries": 16,
+      "rs_entries_per_queue": 4,
+      "issuer_entries": 8,
+      "alus": 2,
+      "tag_bits": 6,
+      "pht_entries": 512,
+      "btb_entries": 32,
+      "divider_iterations": 32
+    },
+    "validation": {
+      "correctness_passed": 17,
+      "correctness_failed": 0,
+      "correctness_excluded": [
+        "correctness_pi",
+        "correctness_qsort"
+      ],
+      "correctness_cases": [
+        {
+          "case": "correctness_add_to_100",
+          "cycles": 392,
+          "passed": true
+        },
+        {
+          "case": "correctness_array_test1",
+          "cycles": 469,
+          "passed": true
+        },
+        {
+          "case": "correctness_array_test2",
+          "cycles": 517,
+          "passed": true
+        },
+        {
+          "case": "correctness_basicopt1",
+          "cycles": 475080,
+          "passed": true
+        },
+        {
+          "case": "correctness_bulgarian",
+          "cycles": 162974,
+          "passed": true
+        },
+        {
+          "case": "correctness_expr",
+          "cycles": 594,
+          "passed": true
+        },
+        {
+          "case": "correctness_gcd",
+          "cycles": 465,
+          "passed": true
+        },
+        {
+          "case": "correctness_hanoi",
+          "cycles": 3877,
+          "passed": true
+        },
+        {
+          "case": "correctness_lvalue2",
+          "cycles": 254,
+          "passed": true
+        },
+        {
+          "case": "correctness_magic",
+          "cycles": 362215,
+          "passed": true
+        },
+        {
+          "case": "correctness_manyarguments",
+          "cycles": 246,
+          "passed": true
+        },
+        {
+          "case": "correctness_multiarray",
+          "cycles": 1654,
+          "passed": true
+        },
+        {
+          "case": "correctness_naive",
+          "cycles": 246,
+          "passed": true
+        },
+        {
+          "case": "correctness_queens",
+          "cycles": 239603,
+          "passed": true
+        },
+        {
+          "case": "correctness_statement_test",
+          "cycles": 1083,
+          "passed": true
+        },
+        {
+          "case": "correctness_superloop",
+          "cycles": 381047,
+          "passed": true
+        },
+        {
+          "case": "correctness_tak",
+          "cycles": 994852,
+          "passed": true
+        }
+      ],
+      "regression": {
+        "normal": {
+          "stress": false,
+          "environment": {},
+          "random_seeds": 20,
+          "programs": 21,
+          "checks": 6786
+        },
+        "axi": {
+          "stress": true,
+          "environment": {},
+          "random_seeds": 20,
+          "programs": 21,
+          "checks": 6786
+        },
+        "defer": {
+          "stress": true,
+          "environment": {
+            "AXI_WRITE_DEPTH": 4,
+            "AXI_B_DELAY": 1000,
+            "AXI_WRITE_ON_B": 1
+          },
+          "random_seeds": 20,
+          "programs": 21,
+          "checks": 6786
+        },
+        "single": {
+          "stress": true,
+          "environment": {
+            "AXI_READ_DEPTH": 1
+          },
+          "random_seeds": 0,
+          "programs": 1,
+          "checks": 1766
+        },
+        "mixed": {
+          "stress": true,
+          "environment": {
+            "AXI_READ_DEPTH": 1,
+            "AXI_WRITE_DEPTH": 4,
+            "AXI_B_DELAY": 1000,
+            "AXI_WRITE_ON_B": 1
+          },
+          "random_seeds": 256,
+          "programs": 257,
+          "checks": 66022
+        }
+      },
+      "module_test_reports": {
+        "ModuleTests": [
+          "add/sub/compare: 224 operand pairs",
+          "multiplier: 448 consecutive requests and flush",
+          "divider: 448 quotient/remainder results, backpressure and mid-request flush",
+          "reservation station: younger ready issue, wakeup, and 40 ring wrap rounds"
+        ],
+        "CommitterTests": [
+          "Committer: 4-wide retirement, 40 wrap rounds, CDB holes, store ACK/backpressure, branch ordering/flush, halt and x0"
+        ],
+        "LsuTests": [
+          "LSU: full-slot overlap, forwarded CDB collision, store ordering, CDB handoff, squash/drain"
+        ]
+      }
+    },
+    "area_diagnostic": {
+      "method": "Separate module syntheses, child ports blackboxed, abc -fast -D 2000, direct areas weighted by instantiated counts. Batched $shiftx techmap and opt_clean in the baseline LSU to fit memory. No cross-module optimization.",
+      "scope": "Diagnostic only. Do not use the module sum as the course opt area.",
+      "reduction_percent": 72.35844734452644,
+      "baseline": {
+        "total_um2": 109340.12116,
+        "sram_um2": 11265.52042,
+        "sram_instances": {
+          "fakeram_asap7_256x20": 16,
+          "fakeram_asap7_256x8": 80,
+          "fakeram_asap7_256x22": 4
+        },
+        "direct_um2_by_module_all_instances": {
+          "student_top": 0,
+          "CPU": 8473.83768,
+          "Cache": 19402.494784,
+          "Cache_4": 5208.085056,
+          "Committer": 5905.86228,
+          "ALU": 5429.82528,
+          "ALU_1": 5429.82528,
+          "ALU_2": 5429.4462,
+          "ALU_3": 5429.82528,
+          "LSU": 14963.94972,
+          "BRU": 4534.03008,
+          "Mult": 677.06604,
+          "Adder": 75.34944,
+          "Divider": 1846.4112,
+          "Subtracter": 611.1936,
+          "Issuer": 12401.90838,
+          "Decoder": 125.8983,
+          "Predictor": 13395.11256
+        }
+      },
+      "optimized": {
+        "total_um2": 30223.307164,
+        "sram_um2": 2923.875544,
+        "sram_instances": {
+          "fakeram_asap7_64x22": 16,
+          "fakeram_asap7_64x8": 80,
+          "fakeram_asap7_64x24": 4
+        },
+        "direct_um2_by_module_all_instances": {
+          "student_top": 0,
+          "CPU": 4761.7551,
+          "Cache": 4369.982928,
+          "Cache_4": 1353.019336,
+          "Committer": 4045.38138,
+          "ALU": 1070.2449,
+          "ALU_1": 1070.2449,
+          "LSU": 2134.7307,
+          "BRU": 540.2619,
+          "Mult": 677.06604,
+          "Adder": 75.34944,
+          "Divider": 107.20674,
+          "Issuer": 6227.46792,
+          "Decoder": 125.8983,
+          "Predictor": 3664.69758
+        }
+      }
+    },
+    "area": {
+      "mode": "flat-nodch",
+      "area_limit_um2": 36000,
+      "timing_analyzed": false,
+      "abc_target_period_ns": 2.0,
+      "baseline_flat_area_um2": null,
+      "baseline_status": "SIGKILL before completing the full design. See area_diagnostic for module comparison.",
+      "yosys": "0.63 (70a11c6bf, Pyosys)",
+      "abc_sha256": "2ae52a9d9c7b5be5ce45acb4bea5a85f7c9b072abfd6916fb8c33159b45d4e7d",
+      "sv2v": "0.0.13",
+      "library_sha256": {
+        "asap7sc7p5t_AO_RVT_TT_nldm_211120.lib": "b1ece108c0a2acd8d01c05cee6daee2834425037b1d9aad625d6f1dd640f1940",
+        "asap7sc7p5t_INVBUF_RVT_TT_nldm_220122.lib": "a4ceb32e418e1aac8667e28fbd8e9e46baf520180be4db075598a4d7c681a56e",
+        "asap7sc7p5t_OA_RVT_TT_nldm_211120.lib": "6529c6c72465cd133dfbfb03952327ab2774bb6aa4be866d78fd7bc6c58c9f6f",
+        "asap7sc7p5t_SEQ_RVT_TT_nldm_220123.lib": "57a0b403485b99ebd676942af4673ac086b86c7c75fbdc3e5c0038501dd22ba3",
+        "asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib": "fa92e6ab1481810602811b1eea54bc016a341f11fb5188d7512c026599adf038"
+      },
+      "logic_area_um2": 19525.92966,
+      "sequential_area_um2": 4673.1816,
+      "combinational_area_um2": 14852.74806,
+      "sram_area_um2": 2923.875544,
+      "area_um2": 22449.805204,
+      "mapped_cells": 200727,
+      "standard_cells": 200627,
+      "sram_instances": {
+        "fakeram_asap7_64x8": 80,
+        "fakeram_asap7_64x24": 4,
+        "fakeram_asap7_64x22": 16
+      },
+      "remaining_um2": 13550.194796,
+      "checked_mapped_netlist": true,
+      "checked_leaf_sum": true,
+      "default_opt_area_um2": null,
+      "abc_script_change": "Omitted &dch -f before &nf -D 2000. Not the default course area.",
+      "flat_nodch_runs_um2": [
+        22449.805204,
+        22449.805204
+      ],
+      "flat_nodch_synthesis": {
+        "elapsed_s": 359.72,
+        "yosys_process_peak_rss_kib": 2858220,
+        "scope": "Yosys synth script only. Excludes separate ABC child RSS and other processes."
       }
     }
   }

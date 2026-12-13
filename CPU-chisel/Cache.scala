@@ -52,7 +52,9 @@ class Cache(val offsetBIT: Int) extends Module{//issueWidth Icache, 1 Dcache
     val n = setSIZE * lineNum
     val valid = RegInit(VecInit(Seq.fill(lineNum)(VecInit(Seq.fill(setSIZE)(false.B)))))
     val dirty = RegInit(VecInit(Seq.fill(lineNum)(VecInit(Seq.fill(setSIZE)(false.B)))))
-    val age = RegInit(VecInit(Seq.fill(lineNum)(VecInit(Seq.fill(setSIZE)(0.U(2.W))))))//age=0,1,2,3
+    // Four-way tree PLRU. Each node points to the child to evict next.
+    require(lineNum == 4)
+    val plru = RegInit(VecInit(Seq.fill(setSIZE)(0.U(3.W))))
 
     val needTag = Reg(UInt(tagBIT.W))
     val lstLoad = RegInit(false.B)
@@ -77,11 +79,13 @@ class Cache(val offsetBIT: Int) extends Module{//issueWidth Icache, 1 Dcache
         ram.addr:=lstIdx;ram.wdata:=0.U;ram.wmask:=0.U
       }
     }
-    // One indexed metadata write per way keeps the same registers and LRU policy.
+    // One indexed write per way for valid and dirty bits.
     val valid_next=Wire(Vec(lineNum,Bool()));val valid_en=WireInit(VecInit(Seq.fill(lineNum)(false.B)))
     val dirty_next=Wire(Vec(lineNum,Bool()));val dirty_en=WireInit(VecInit(Seq.fill(lineNum)(false.B)))
-    val age_next=Wire(Vec(lineNum,UInt(2.W)));val age_en=WireInit(VecInit(Seq.fill(lineNum)(false.B)))
-    for(i<-0 until lineNum){valid_next(i):=valid(i)(lstIdx);dirty_next(i):=dirty(i)(lstIdx);age_next(i):=age(i)(lstIdx)}
+    val policy=plru(lstIdx)
+    val touch=WireDefault(false.B)
+    val touchedWay=WireDefault(0.U(2.W))
+    for(i<-0 until lineNum){valid_next(i):=valid(i)(lstIdx);dirty_next(i):=dirty(i)(lstIdx)}
     io.out_ready:=false.B
     io.out_done:=false.B;io.out_hit:=false.B;io.out_rdata:=0.U
     io.out_neednew:=waiting===1.U
@@ -109,27 +113,17 @@ class Cache(val offsetBIT: Int) extends Module{//issueWidth Icache, 1 Dcache
         {
             flag:=0.U//0 for invalid
             missed:=true.B
-            val threshold_age = WireDefault(0.U(2.W))
             for (i<-0 until lineNum){
-                when (valid(i)(lstIdx) && tagRams(i).rdata === needTag){//cache hit, need to update age
+                when (valid(i)(lstIdx) && tagRams(i).rdata === needTag){//cache hit, update the tree
                     io.out_hit:=true.B
                     flag:=(i+1).U
                     missed:=false.B
                     io.out_rdata:=dataRams(i).rdata
-                    threshold_age:=age(i)(lstIdx)
-                    age_en(i):=true.B;age_next(i):=0.U
+                    touch:=true.B
+                    touchedWay:=i.U
                 }
                 tags(i):=tagRams(i).rdata
                 datas(i):=dataRams(i).rdata
-            }
-            when (missed===false.B){//update age
-                for (i<-0 until lineNum)
-                {
-                    when (age(i)(lstIdx)<threshold_age)
-                    {
-                       age_en(i):=true.B;age_next(i):=age(i)(lstIdx)+1.U
-                    }
-                }
             }
         }
         when ((lstLoad || lstStore) && missed===false.B)//hit
@@ -197,10 +191,10 @@ class Cache(val offsetBIT: Int) extends Module{//issueWidth Icache, 1 Dcache
     }
     when (write_data===true.B)
     {
-        val chosen = WireDefault(0.U(2.W))
-        for(i<-(lineNum-1) to 0 by -1){when(age(i)(lstIdx)===(lineNum-1).U){chosen:=i.U}}
+        val chosen = WireDefault(Cat(policy(2),Mux(policy(2),policy(1),policy(0))))
         for(i<-(lineNum-1) to 0 by -1){when(!valid(i)(lstIdx)){chosen:=i.U}}
         waiting:=0.U;lstLoad:=false.B;lstStore:=false.B
+        touch:=true.B; touchedWay:=chosen
         completedData:=data
         io.out_done:=true.B;io.out_hit:=true.B;io.out_rdata:=data
         for(i<-0 until lineNum){
@@ -231,9 +225,6 @@ class Cache(val offsetBIT: Int) extends Module{//issueWidth Icache, 1 Dcache
 
                 valid_en(i):=true.B;valid_next(i):=true.B
                 dirty_en(i):=true.B;dirty_next(i):=isdirty
-                age_en(i):=true.B;age_next(i):=0.U
-            }.otherwise{
-                age_en(i):=true.B;age_next(i):=Mux(age(i)(lstIdx)===(lineNum-1).U,age(i)(lstIdx),age(i)(lstIdx)+1.U)
             }
         }
     }
@@ -260,7 +251,11 @@ class Cache(val offsetBIT: Int) extends Module{//issueWidth Icache, 1 Dcache
     for(i<-0 until lineNum){
       when(valid_en(i)){valid(i)(lstIdx):=valid_next(i)}
       when(dirty_en(i)){dirty(i)(lstIdx):=dirty_next(i)}
-      when(age_en(i)){age(i)(lstIdx):=age_next(i)}
+    }
+    when(touch){
+      val high=touchedWay(1)
+      val other = !touchedWay(0)
+      plru(lstIdx):=Cat(!high,Mux(high,other,policy(1)),Mux(high,policy(0),other))
     }
 
 }

@@ -56,7 +56,7 @@ class CPU extends Module{
     })
     val init = Wire(new Register())
     init.value := 0.U(32.W)
-    init.prod  := -1.S(32.W)
+    init.prod  := -1.S
     val regs = RegInit(VecInit(Seq.fill(32)(init)))
     val pc = RegInit(init)
     
@@ -65,11 +65,11 @@ class CPU extends Module{
     val waiting_val=Reg(UInt(32.W))
     
     val flush=Wire(Bool())
-    val flush_val=Wire(SInt(32.W))
+    val flush_val=Wire(UInt(tagBits.W))
     val newaddr=Wire(UInt(32.W))
 
     regs(0).value:=0.U(32.W)
-    regs(0).prod:=(-1).S(32.W)
+    regs(0).prod:=(-1).S
 
     val Icache=Seq.tabulate(issueWidth) { i =>Module(new Cache(4))}//Icache(i) manages start addr mod 16 = 4i
     val Dcache=Module(new Cache(2))
@@ -172,7 +172,7 @@ class CPU extends Module{
     val write_send_done=write_sending && (aw_sent || io.awready) && (w_sent || io.wready)
     halt:=halt|committer.io.out_halt
     flush:=committer.io.out_flush
-    flush_val:=committer.io.out_flushval.asSInt
+    flush_val:=committer.io.out_flushval
     newaddr:=committer.io.out_newaddr
     clk:=clk+1.U
     val executers=alus.toSeq ++ Seq(lsu,bru)
@@ -182,13 +182,13 @@ class CPU extends Module{
       executers(i).io.cdbs:=cdbs
       executers(i).io.clear_valid:=io.flush_valid
       executers(i).io.squash_valid:=flush
-      executers(i).io.clear_id:=flush_val
+      executers(i).io.clear_id:=flush_val.zext
       executers(i).io.rs.foreach(_:=0.U.asTypeOf(new RS))
     }
     committer.io.cdbs:=cdbs
     committer.io.clear_valid:=io.flush_valid
     committer.io.store_received:=false.B
-    issuer.io.cdbs:=cdbs
+    issuer.io.restartTag:=Mux(io.flush_valid,0.U,flush_val+1.U)
     issuer.io.clear_valid:=flush || io.flush_valid
     issuer.io.clear_pc:=newaddr
     issuer.io.valid_num:=decoder.io.out_num
@@ -732,9 +732,9 @@ class CPU extends Module{
       for(age<-0 until ROBWidth){
         val rb=committer.io.out_robs(ringIndex(committer.io.out_l,age.U))
         when(age.U>=committer.io.out_commit_num &&
-          age.U<(committer.io.out_r-committer.io.out_l) && rb.id<=flush_val.asUInt &&
+          age.U<(committer.io.out_r-committer.io.out_l) && !older(flush_val,rb.id) &&
           rb.type_ === 0.S){
-          for(reg<-1 until 32){when(rb.dest===reg.S){regs(reg).prod:=rb.id.asSInt}}
+          for(reg<-1 until 32){when(rb.dest===reg.S){regs(reg).prod:=rb.id.zext}}
         }
       }
     }

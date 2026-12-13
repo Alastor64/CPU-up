@@ -7,6 +7,7 @@ import Committer.Committer
 import Config.CPUConfig._
 
 object CommitterTests extends App {
+  def tag(id: Int): UInt = (id & ((1 << tagBits) - 1)).U
   case class Entry(id: Int, dest: Int = 1, value: Int = 0,
                    kind: Int = 0, ready: Boolean = true)
   test(new Committer){ d =>
@@ -28,14 +29,14 @@ object CommitterTests extends App {
       d.io.valid_num.poke(es.size.U)
       es.zipWithIndex.foreach{case(e,i)=>
         val r=d.io.in_robs(i)
-        r.id.poke(e.id.U);r.dest.poke(e.dest.S);r.value.poke(e.value.U)
+        r.id.poke(tag(e.id));r.dest.poke(e.dest.S);r.value.poke(e.value.U)
         r.type_.poke(e.kind.S);r.ready.poke(e.ready.B)
       }
     }
     def wb(lane: Int, e: Entry): Unit = {
       d.io.out_reg_valid(lane).expect((e.dest!=0).B)
       d.io.out_reg_id(lane).expect(e.dest.U)
-      d.io.out_reg_prod(lane).expect(e.id.U)
+      d.io.out_reg_prod(lane).expect(tag(e.id))
       d.io.out_reg_val(lane).expect(e.value.U)
     }
     clear()
@@ -52,13 +53,13 @@ object CommitterTests extends App {
     }
     d.io.out_commit_num.expect(0.U);d.io.out_l.expect(d.io.out_r.peek())
 
-    // Fill all 15 usable slots behind a missing head. Four CDB/ready
+    // Fill all usable slots behind a missing head. Four CDB/ready
     // retirements release four slots at this edge, three at reused indices.
     clear()
     val full=(0 until ROBWidth-1).map(i=>Entry(500+i,7,i,ready=i!=0))
     for(chunk<-full.grouped(issueWidth)){enqueue(chunk:_*);d.clock.step();idle()}
     d.io.out_space.expect(0.U)
-    d.io.cdbs(0).valid.poke(true.B);d.io.cdbs(0).id.poke(500.U)
+    d.io.cdbs(0).valid.poke(true.B);d.io.cdbs(0).id.poke(tag(500))
     d.io.cdbs(0).dest.poke(7.S);d.io.cdbs(0).value.poke(0.U)
     d.io.out_space.expect(issueWidth.U);d.io.out_commit_num.expect(issueWidth.U)
     val refill=(0 until issueWidth).map(i=>Entry(600+i,8,200+i))
@@ -73,14 +74,14 @@ object CommitterTests extends App {
     // A store leaving RS must be visible for forwarding before FIFO acceptance.
     clear();enqueue(Entry(700,0,0,4,ready=false));d.clock.step();idle()
     val store=d.io.cdbs(ALU_NUM)
-    store.valid.poke(true.B);store.id.poke(700.U)
+    store.valid.poke(true.B);store.id.poke(tag(700))
     store.dest.poke(0x1004.S);store.value.poke(0x5678.U)
     d.io.out_robs(0).ready.expect(true.B);d.io.out_robs(0).dest.expect(0x1004.S)
     d.io.out_robs(0).value.expect(0x5678.U);d.io.out_commit_num.expect(0.U)
     d.clock.step();idle();d.io.out_store_valid.expect(true.B)
     d.io.out_store_addr.expect(0x1004.U);d.io.out_store_value.expect(0x5678.U)
 
-    // Start a full group at slot 15, so the lane indices cross 15 -> 0.
+    // Start a full group at the last slot so the lane indices wrap to 0.
     clear()
     for(n<-0 until ROBWidth-1){
       enqueue(Entry(n+1));d.clock.step();idle()
@@ -105,7 +106,7 @@ object CommitterTests extends App {
     clear();enqueue((0 until issueWidth).map(i=>Entry(300+i,ready=false)):_*)
     d.clock.step();idle();d.io.out_commit_num.expect(0.U)
     for(i<-0 until issueWidth){
-      d.io.cdbs(i).valid.poke(true.B);d.io.cdbs(i).id.poke((300+i).U)
+      d.io.cdbs(i).valid.poke(true.B);d.io.cdbs(i).id.poke(tag(300+i))
       d.io.cdbs(i).dest.poke((5+i).S);d.io.cdbs(i).value.poke((900+i).U)
     }
     enqueue((0 until issueWidth).map(i=>Entry(400+i,9,1000+i)):_*)
@@ -144,16 +145,16 @@ object CommitterTests extends App {
     clear();enqueue(Entry(101,5,ready=false),Entry(102,0x500,0,-0x201,ready=false),
       Entry(103,0x600,0,-0x205,ready=false),Entry(104,0x800,123,4))
     d.clock.step();idle();enqueue(Entry(105,6,55))
-    d.io.cdbs(ALU_NUM+1).valid.poke(true.B);d.io.cdbs(ALU_NUM+1).id.poke(102.U)
+    d.io.cdbs(ALU_NUM+1).valid.poke(true.B);d.io.cdbs(ALU_NUM+1).id.poke(tag(102))
     d.io.cdbs(ALU_NUM+1).dest.poke((-2).S);d.io.cdbs(ALU_NUM+1).value.poke(1.U)
-    d.io.out_flush.expect(true.B);d.io.out_flushval.expect(102.U)
+    d.io.out_flush.expect(true.B);d.io.out_flushval.expect(tag(102))
     d.io.out_newaddr.expect(0x500.U);d.io.out_commit_num.expect(0.U)
     d.clock.step();idle();d.io.out_r.expect(2.U);d.io.out_l.expect(0.U)
     d.io.out_space.expect((ROBWidth-3).U);d.io.out_flush.expect(false.B)
-    d.io.cdbs(ALU_NUM+1).valid.poke(true.B);d.io.cdbs(ALU_NUM+1).id.poke(103.U)
+    d.io.cdbs(ALU_NUM+1).valid.poke(true.B);d.io.cdbs(ALU_NUM+1).id.poke(tag(103))
     d.io.cdbs(ALU_NUM+1).dest.poke((-2).S);d.io.cdbs(ALU_NUM+1).value.poke(1.U)
     d.io.out_flush.expect(false.B)
-    d.io.cdbs(0).valid.poke(true.B);d.io.cdbs(0).id.poke(101.U)
+    d.io.cdbs(0).valid.poke(true.B);d.io.cdbs(0).id.poke(tag(101))
     d.io.cdbs(0).dest.poke(5.S);d.io.cdbs(0).value.poke(77.U)
     enqueue(Entry(110,7,88));d.io.out_commit_num.expect(2.U)
     wb(0,Entry(101,5,77));d.io.out_predictor_valid.expect(true.B)
@@ -162,17 +163,17 @@ object CommitterTests extends App {
     d.io.out_store_valid.expect(false.B);d.clock.step()
 
     // An older unresolved branch may squash a previously recovered younger one.
-    // Exercise every physical ROB position, including tail wrap at slot 15.
+    // Exercise every physical ROB position, including tail wrap.
     for(start<-0 until ROBWidth){
       clear()
       for(n<-0 until start){enqueue(Entry(n+1));d.clock.step();idle();d.clock.step()}
       enqueue(Entry(201,0x700,0,-0x301,ready=false),Entry(202,0x800,0,-0x305,ready=false),Entry(203,9,99))
       d.clock.step();idle()
-      d.io.cdbs(ALU_NUM+1).valid.poke(true.B);d.io.cdbs(ALU_NUM+1).id.poke(202.U)
+      d.io.cdbs(ALU_NUM+1).valid.poke(true.B);d.io.cdbs(ALU_NUM+1).id.poke(tag(202))
       d.io.cdbs(ALU_NUM+1).dest.poke((-2).S);d.io.cdbs(ALU_NUM+1).value.poke(1.U)
       d.io.out_flush.expect(true.B);d.io.out_newaddr.expect(0x800.U)
       d.clock.step();idle();d.io.out_r.expect(((start+2)%ROBWidth).U)
-      d.io.cdbs(ALU_NUM+1).valid.poke(true.B);d.io.cdbs(ALU_NUM+1).id.poke(201.U)
+      d.io.cdbs(ALU_NUM+1).valid.poke(true.B);d.io.cdbs(ALU_NUM+1).id.poke(tag(201))
       d.io.cdbs(ALU_NUM+1).dest.poke((-2).S);d.io.cdbs(ALU_NUM+1).value.poke(1.U)
       d.io.out_flush.expect(true.B);d.io.out_newaddr.expect(0x700.U)
       d.io.out_commit_num.expect(1.U)

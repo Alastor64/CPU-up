@@ -25,7 +25,7 @@ class Issuer extends Module{
   val io = IO(new Bundle {
     val clear_valid = Input(Bool())
     val clear_pc = Input(UInt(32.W))
-    val cdbs = Input(Vec(ALU_NUM+2,new CDB))
+    val restartTag = Input(UInt(tagBits.W))
     val out_space = Output(UInt(32.W))
     val valid_num = Input(UInt(32.W))
     val id = Input(Vec(issueWidth,UInt(32.W)))
@@ -41,7 +41,7 @@ class Issuer extends Module{
     val out_executer_RS = Output(Vec(issueWidth,new RS))
     val out_executer_type = Output(Vec(issueWidth, UInt(32.W)))//0 for nothing, 1-ALU_NUM for alus, ALU_NUM+1 for LSU, ALU_NUM+2 for BRU
     val out_ROB = Output(Vec(issueWidth,new ROB))
-    val out_prod = Output(Vec(32,SInt(32.W)))
+    val out_prod = Output(Vec(32,SInt(prodBits.W)))
     val out_prod_valid = Output(Vec(32,Bool()))
     val out_valid = Output(UInt(32.W))
     val out_new_pc_val= Output(UInt(32.W))
@@ -51,19 +51,21 @@ class Issuer extends Module{
     val out_jalr_target = Output(UInt(32.W))
   })
   //the buffer queue
-  val clk=RegInit(1.U(32.W))
+  // Each accepted instruction consumes one tag. Its low bits are the ROB
+  // slot. A redirect puts the tail immediately after the surviving branch.
+  val nextTag=RegInit(0.U(tagBits.W))
   val nex_want=RegInit(0.U(32.W))
-  clk:=clk+issueWidth.U(32.W)
+  nextTag:=Mux(io.clear_valid,io.restartTag,nextTag+io.out_valid)
   val op_buffer=Reg(Vec(issuerBufferWidth, new Op))
   val id_buffer=Reg(Vec(issuerBufferWidth,UInt(32.W)))
-  val prods=Wire(Vec(32*(issueWidth+1),SInt(32.W)))
+  val prods=Wire(Vec(32*(issueWidth+1),SInt(prodBits.W)))
   val spaces=Wire(Vec((ALU_NUM+2)*(issueWidth+1),UInt(32.W)))
   val should_break=Wire(Vec(issueWidth+1,Bool()))
   val out_num=Wire(Vec(issueWidth+1,UInt(32.W)))
   val out_pc_val=Wire(Vec(issueWidth+1,UInt(32.W)))
-  val l=RegInit(0.U(4.W))
-  val r=RegInit(0.U(4.W))
-  val startALU=RegInit(0.U(2.W))//the first alu to select
+  val l=RegInit(0.U(issuePtrBits.W))
+  val r=RegInit(0.U(issuePtrBits.W))
+  val startALU=RegInit(0.U(aluBits.W))//the first alu to select
   val frozen = RegInit(false.B)//frozen means the issuer is waiting for the right pc_val
   io.out_pc_val_changed:=false.B
   io.out_jalr_valid:=false.B;io.out_jalr_pc:=0.U;io.out_jalr_target:=0.U
@@ -118,7 +120,7 @@ class Issuer extends Module{
   }
 //multi issuing
  val canOperate = Wire(Bool())
- val startingPoint = Wire(UInt(4.W))
+ val startingPoint = Wire(UInt(issuePtrBits.W))
  val found = Wire(Bool())
  startingPoint:=l
  canOperate := true.B
@@ -163,7 +165,8 @@ class Issuer extends Module{
                     val rs=WireDefault(0.U.asTypeOf(new RS))
                     val rob=Wire(new ROB)
                     rs.type_ := op_buffer(ringIndex(startingPoint,i.U)).type_
-                    rs.id:= clk+i.U
+                    val tag=nextTag+i.U
+                    rs.id:=tag
                     rs.q1:= (-1).S
                     rs.q2:= (-1).S
                     rs.dest:= (-1).S
@@ -182,36 +185,31 @@ class Issuer extends Module{
                     val has_temp1=Wire(Bool())
                     val has_temp2=Wire(Bool())
                     val executer_type=WireDefault(0.U(32.W))
-                    has_temp1:=false.B
-                    has_temp2:=false.B
                     rd:=op_buffer(ringIndex(startingPoint,i.U)).rd
                     r1:=op_buffer(ringIndex(startingPoint,i.U)).r1
                     r2:=op_buffer(ringIndex(startingPoint,i.U)).r2
                     val lane_prods=VecInit((0 until 32).map(j=>prods(i*32+j)))
                     val lane_spaces=VecInit((0 until ALU_NUM+2).map(j=>spaces(i*(ALU_NUM+2)+j)))
-                    for(j<-0 until ALU_NUM+2){
-                      when(io.cdbs(j).valid && io.cdbs(j).id.asSInt===lane_prods(r1(4,0))){temp1:=io.cdbs(j).value;has_temp1:=true.B}
-                      when(io.cdbs(j).valid && io.cdbs(j).id.asSInt===lane_prods(r2(4,0))){temp2:=io.cdbs(j).value;has_temp2:=true.B}
-                    }
-                    for (j<-0 until ROBWidth){
-                        when (io.robs(j).ready===true.B&&io.robs(j).id.asSInt===lane_prods(r1(4,0))){
-                            temp1:=io.robs(j).value
-                            has_temp1:=true.B
-                        }
-                        when (io.robs(j).ready===true.B&&io.robs(j).id.asSInt===lane_prods(r2(4,0))){
-                            temp2:=io.robs(j).value
-                            has_temp2:=true.B
-                        }
-                    }
+                    // Committer exposes the same-cycle CDB result in completed.
+                    // Check the full tag: an earlier lane can rename a retiring slot.
+                    val prod1=lane_prods(r1(4,0))
+                    val prod2=lane_prods(r2(4,0))
+                    val src1=io.robs(prod1.asUInt(robBits-1,0))
+                    val src2=io.robs(prod2.asUInt(robBits-1,0))
+                    has_temp1:=src1.ready && src1.id.zext===prod1
+                    has_temp2:=src2.ready && src2.id.zext===prod2
+                    temp1:=src1.value
+                    temp2:=src2.value
                     value:=0.U(32.W)
 
                     //select alu
-                    val alu_id=Wire(UInt(3.W))
-                    alu_id:=ALU_NUM.U
+                    val alu_id=WireDefault(ALU_NUM.U((aluBits+1).W))
                     for (j<-ALU_NUM-1 to 0 by -1){
-                        when (lane_spaces((j.U+startALU)(1,0).pad(3))<io.executer_space((j.U+startALU)(1,0).pad(3))){
-                            alu_id:=(j.U+startALU)(1,0)
-                            startALU:=alu_id+1.U
+                        val index=(startALU+j.U)(aluBits-1,0)
+                        val port=index.pad(log2Ceil(ALU_NUM+2))
+                        when (lane_spaces(port)<io.executer_space(port)){
+                            alu_id:=index
+                            startALU:=index+1.U
                         }
                     }
                     switch (rs.type_){
@@ -222,7 +220,7 @@ class Issuer extends Module{
                             when (alu_id===ALU_NUM.U){//full alu
                                 halt:=1.U
                             }.otherwise{
-                                when (lane_prods(r1(4,0))=== (-1).S(32.W)){
+                                when (lane_prods(r1(4,0))=== (-1).S){
                                     rs.v1:=io.reg(r1(4,0)).value
                                 }.otherwise{
                                     when (has_temp1===true.B){
@@ -231,7 +229,7 @@ class Issuer extends Module{
                                         rs.q1:=lane_prods(r1(4,0))
                                     }
                                 }
-                                when (lane_prods(r2(4,0))=== (-1).S(32.W)){
+                                when (lane_prods(r2(4,0))=== (-1).S){
                                     rs.v2:=io.reg(r2(4,0)).value
                                 }.otherwise{
                                     when (has_temp2===true.B){
@@ -241,10 +239,10 @@ class Issuer extends Module{
                                     }
                                 }
                                 rs.dest:=rd.asSInt
-                                for(j<-1 until 32){ when(rd===j.U){ prods((i+1)*32+j):=(clk+i.U).asSInt;io.out_prod_valid(j):=true.B } }
+                                for(j<-1 until 32){ when(rd===j.U){ prods((i+1)*32+j):=tag.zext;io.out_prod_valid(j):=true.B } }
 
                                 executer_type:=alu_id
-                                rob.id:=clk+i.U
+                                rob.id:=tag
                                 rob.dest:=rd.asSInt
                                 out_pc_val(i+1):=out_pc_val(i)+4.U
                             }
@@ -254,7 +252,7 @@ class Issuer extends Module{
                             when (alu_id===ALU_NUM.U){//full alu
                                 halt:=1.U
                             }.otherwise{
-                                when (lane_prods(r1(4,0))=== (-1).S(32.W)){
+                                when (lane_prods(r1(4,0))=== (-1).S){
                                     rs.v1:=io.reg(r1(4,0)).value
                                 }.otherwise{
                                     when (has_temp1===true.B){
@@ -266,10 +264,10 @@ class Issuer extends Module{
                                 rs.v2:=r2
                                 rs.dest:=rd.asSInt
                                 rs.is_halt:=false.B // ADDI a0,x0,255 is an ordinary instruction.
-                                for(j<-1 until 32){ when(rd===j.U){ prods((i+1)*32+j):=(clk+i.U).asSInt;io.out_prod_valid(j):=true.B } }
+                                for(j<-1 until 32){ when(rd===j.U){ prods((i+1)*32+j):=tag.zext;io.out_prod_valid(j):=true.B } }
 
                                 executer_type:=alu_id
-                                rob.id:=clk+i.U
+                                rob.id:=tag
                                 rob.dest:=rd.asSInt
                                 out_pc_val(i+1):=out_pc_val(i)+4.U
                             }
@@ -278,7 +276,7 @@ class Issuer extends Module{
                             when (spaces(i*(ALU_NUM+2)+ALU_NUM)===io.executer_space(ALU_NUM)){
                                 halt:=1.U
                             }.otherwise{
-                                when (lane_prods(r1(4,0))=== (-1).S(32.W)){
+                                when (lane_prods(r1(4,0))=== (-1).S){
                                     rs.v1:=io.reg(r1(4,0)).value
                                 }.otherwise{
                                     when (has_temp1===true.B){
@@ -289,10 +287,10 @@ class Issuer extends Module{
                                 }
                                 rs.v2:=r2
                                 rs.dest:=rd.asSInt
-                                for(j<-1 until 32){ when(rd===j.U){ prods((i+1)*32+j):=(clk+i.U).asSInt;io.out_prod_valid(j):=true.B } }
+                                for(j<-1 until 32){ when(rd===j.U){ prods((i+1)*32+j):=tag.zext;io.out_prod_valid(j):=true.B } }
 
                                 executer_type:=ALU_NUM.U//lsu
-                                rob.id:=clk+i.U
+                                rob.id:=tag
                                 rob.dest:=rd.asSInt
                                 out_pc_val(i+1):=out_pc_val(i)+4.U
                             }
@@ -301,7 +299,7 @@ class Issuer extends Module{
                             when (spaces(i*(ALU_NUM+2)+ALU_NUM)===io.executer_space(ALU_NUM)){
                                 halt:=1.U
                             }.otherwise{
-                                when (lane_prods(r1(4,0))=== (-1).S(32.W)){
+                                when (lane_prods(r1(4,0))=== (-1).S){
                                     rs.v1:=io.reg(r1(4,0)).value
                                 }.otherwise{
                                     when (has_temp1===true.B){
@@ -310,7 +308,7 @@ class Issuer extends Module{
                                         rs.q1:=lane_prods(r1(4,0))
                                     }
                                 }
-                                when (lane_prods(r2(4,0))=== (-1).S(32.W)){
+                                when (lane_prods(r2(4,0))=== (-1).S){
                                     rs.v2:=io.reg(r2(4,0)).value
                                 }.otherwise{
                                     when (has_temp2===true.B){
@@ -321,7 +319,7 @@ class Issuer extends Module{
                                 }
                                 rs.dest:=rd.asSInt
                                 executer_type:=ALU_NUM.U//lsu
-                                rob.id:=clk+i.U
+                                rob.id:=tag
                                 rob.type_ := Mux(rs.type_ === OP_TYPE.OP_SB,1.S,Mux(rs.type_ === OP_TYPE.OP_SH,2.S,4.S))
                                 out_pc_val(i+1):=out_pc_val(i)+4.U
                             }
@@ -330,7 +328,7 @@ class Issuer extends Module{
                             when (spaces(i*(ALU_NUM+2)+ALU_NUM+1)===io.executer_space(ALU_NUM+1)){//bru_full
                                 halt:=1.U
                             }.otherwise{
-                                when (lane_prods(r1(4,0))=== (-1).S(32.W)){
+                                when (lane_prods(r1(4,0))=== (-1).S){
                                     rs.v1:=io.reg(r1(4,0)).value
                                 }.otherwise{
                                     when (has_temp1===true.B){
@@ -339,7 +337,7 @@ class Issuer extends Module{
                                         rs.q1:=lane_prods(r1(4,0))
                                     }
                                 }
-                                when (lane_prods(r2(4,0))=== (-1).S(32.W)){
+                                when (lane_prods(r2(4,0))=== (-1).S){
                                     rs.v2:=io.reg(r2(4,0)).value
                                 }.otherwise{
                                     when (has_temp2===true.B){
@@ -351,7 +349,7 @@ class Issuer extends Module{
                                 rs.dest:=predictor_buffer(ringIndex(startingPoint,i.U))(0).asUInt.zext
                                 val btb_applied=predictor_buffer(ringIndex(startingPoint,i.U))(31)
                                 executer_type:=(ALU_NUM+1).U//bru
-                                rob.id:=clk+i.U
+                                rob.id:=tag
                                 rob.dest:=Mux(rs.dest=/=0.S,id_buffer(ringIndex(startingPoint,i.U))+4.U,(id_buffer(ringIndex(startingPoint,i.U)).asSInt+rd(12, 0).asSInt).asUInt).asSInt
                                 rob.type_ := (~id_buffer(ringIndex(startingPoint,i.U))).asSInt
                                 rob.value:=predictor_buffer(ringIndex(startingPoint,i.U))
@@ -365,10 +363,10 @@ class Issuer extends Module{
                             }.otherwise{
                                 rs.v1:=id_buffer(ringIndex(startingPoint,i.U))+4.U
                                 rs.dest:=rd.asSInt
-                                for(j<-1 until 32){ when(rd===j.U){ prods((i+1)*32+j):=(clk+i.U).asSInt;io.out_prod_valid(j):=true.B } }
+                                for(j<-1 until 32){ when(rd===j.U){ prods((i+1)*32+j):=tag.zext;io.out_prod_valid(j):=true.B } }
 
                                 executer_type:=alu_id
-                                rob.id:=clk+i.U
+                                rob.id:=tag
                                 rob.dest:=rd.asSInt
                                 out_pc_val(i+1):=(out_pc_val(i).asSInt+r1(20,0).asSInt).asUInt
                                 val btb_applied=predictor_buffer(ringIndex(startingPoint,i.U))(31)
@@ -381,10 +379,10 @@ class Issuer extends Module{
                             }.otherwise{
                                 rs.v1:=id_buffer(ringIndex(startingPoint,i.U))+4.U
                                 rs.dest:=rd.asSInt
-                                for(j<-1 until 32){ when(rd===j.U){ prods((i+1)*32+j):=(clk+i.U).asSInt;io.out_prod_valid(j):=true.B } }
+                                for(j<-1 until 32){ when(rd===j.U){ prods((i+1)*32+j):=tag.zext;io.out_prod_valid(j):=true.B } }
 
                                 executer_type:=alu_id
-                                rob.id:=clk+i.U
+                                rob.id:=tag
                                 rob.dest:=rd.asSInt
                                 val base=Mux(lane_prods(r1(4,0))===(-1).S,io.reg(r1(4,0)).value,temp1)
                                 val target=(base+r2(11,0).asSInt.pad(32).asUInt)&"hfffffffe".U
@@ -404,10 +402,10 @@ class Issuer extends Module{
                             }.otherwise{
                                 rs.v1:=id_buffer(ringIndex(startingPoint,i.U))+r1
                                 rs.dest:=rd.asSInt
-                                for(j<-1 until 32){ when(rd===j.U){ prods((i+1)*32+j):=(clk+i.U).asSInt;io.out_prod_valid(j):=true.B } }
+                                for(j<-1 until 32){ when(rd===j.U){ prods((i+1)*32+j):=tag.zext;io.out_prod_valid(j):=true.B } }
 
                                 executer_type:=alu_id
-                                rob.id:=clk+i.U
+                                rob.id:=tag
                                 rob.dest:=rd.asSInt
                                 out_pc_val(i+1):=out_pc_val(i)+4.U
                             }
@@ -418,10 +416,10 @@ class Issuer extends Module{
                             }.otherwise{
                                 rs.v1:=r1
                                 rs.dest:=rd.asSInt
-                                for(j<-1 until 32){ when(rd===j.U){ prods((i+1)*32+j):=(clk+i.U).asSInt;io.out_prod_valid(j):=true.B } }
+                                for(j<-1 until 32){ when(rd===j.U){ prods((i+1)*32+j):=tag.zext;io.out_prod_valid(j):=true.B } }
 
                                 executer_type:=alu_id
-                                rob.id:=clk+i.U
+                                rob.id:=tag
                                 rob.dest:=rd.asSInt
                                 out_pc_val(i+1):=out_pc_val(i)+4.U
                             }

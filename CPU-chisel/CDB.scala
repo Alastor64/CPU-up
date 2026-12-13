@@ -8,6 +8,7 @@
 
 package CDB
 import chisel3._
+import Config.CPUConfig.tagBits
 import chiseltest._
 import chiseltest.RawTester.test
 import chisel3.util._
@@ -15,7 +16,7 @@ import _root_.circt.stage.ChiselStage
 
 class CDB extends Bundle{
     val valid = Bool()
-    val id = UInt(32.W)
+    val id = UInt(tagBits.W)
     val dest = SInt(32.W)
     val value = UInt(32.W)
 }
