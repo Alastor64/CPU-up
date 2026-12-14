@@ -148,8 +148,12 @@ class CPU extends Module{
     val decode_predictor=WireInit(VecInit(Seq.fill(issueWidth)(0.U(32.W))))
     val fetch_next_pc=Reg(UInt(32.W))
     val fetch_group_num=RegInit(issueWidth.U(32.W))
-    val redirect=flush || issuer.io.out_pc_val_changed || io.flush_valid
-    val redirect_addr=Mux(flush || io.flush_valid,newaddr,issuer.io.out_new_pc_val)
+    // Issuer has already dropped the queued suffix. Keep the next fetch
+    // off the issue path, and suppress the obsolete group on the way in.
+    val issueRedirect=RegNext(issuer.io.out_pc_val_changed && !flush && !io.flush_valid,false.B)
+    val issueTarget=RegEnable(issuer.io.out_new_pc_val,issuer.io.out_pc_val_changed)
+    val redirect=flush || issueRedirect || io.flush_valid
+    val redirect_addr=Mux(flush || io.flush_valid,newaddr,issueTarget)
 
     val read_selected=WireDefault(false.B)
     val read_selected_owner=WireDefault(0.U(readOwnerWidth.W))
@@ -196,7 +200,7 @@ class CPU extends Module{
     issuer.io.cur_op:=decoder.io.out_op
     issuer.io.predictor_result:=decode_predictor
     issuer.io.robs:=committer.io.out_robs
-    issuer.io.committer_space:=committer.io.out_space
+    issuer.io.committer_space:=(ROBWidth-1).U-(committer.io.out_r-committer.io.out_l)
     for(i<-0 until ALU_NUM+2){issuer.io.executer_space(i):=executers(i).io.out_space}
     // The retiring producer is still visible in completed this cycle.
     // Tagged reads therefore get its value through the ROB, and untagged
@@ -205,13 +209,13 @@ class CPU extends Module{
     decoder.io.clear_valid:=redirect
     decoder.io.valid_num:=0.U
     decoder.io.id.foreach(_:=0.U);decoder.io.opcode.foreach(_:=0.U)
-    predictor.io.uvalid:=committer.io.out_predictor_valid
-    predictor.io.uaddr:=committer.io.out_predictor_addr
-    predictor.io.ures:=committer.io.out_predictor_res
+    predictor.io.uvalid:=RegNext(committer.io.out_predictor_valid,false.B)
+    predictor.io.uaddr:=RegNext(committer.io.out_predictor_addr)
+    predictor.io.ures:=RegNext(committer.io.out_predictor_res)
     mult.io.a:=0.U;mult.io.b:=0.U;mult.io.op:=false.B;mult.io.valid:=0.U
     div.io.a:=0.U;div.io.b:=0.U;div.io.op:=false.B;div.io.valid:=0.U
     mult.io.clear_valid:=io.flush_valid;div.io.clear_valid:=io.flush_valid
-    lsu.lsuIO.l:=committer.io.out_l;lsu.lsuIO.r:=committer.io.out_r;lsu.lsuIO.robs:=committer.io.out_robs
+    lsu.lsuIO.l:=committer.io.out_l;lsu.lsuIO.r:=committer.io.out_r;lsu.lsuIO.robs:=committer.io.out_stores
     lsu.lsuIO.addr_valid:=false.B;lsu.lsuIO.addr_id:=0.U;lsu.lsuIO.addr_value:=0.U
     lsu.lsuIO.addr_received:=false.B;lsu.lsuIO.addr_received_id:=0.U
     val store_view_valid=Wire(Vec(storeBufferWidth,Bool()))

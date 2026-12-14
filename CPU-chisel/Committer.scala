@@ -45,6 +45,7 @@ class Committer extends Module{
     val out_r = Output(UInt(robBits.W))
     val out_space = Output(UInt(32.W))
     val out_robs= Output(Vec(ROBWidth,new ROB))
+    val out_stores=Output(Vec(ROBWidth,new ROB))
 
     val out_halt=Output(Bool())
 
@@ -79,6 +80,17 @@ class Committer extends Module{
   // Share the retirement bypass with LSU forwarding. A store leaving
   // the RS is visible until the store FIFO takes over at the next edge.
   io.out_robs:=completed
+  // Store address and data only come from the LSU. Forward that port
+  // directly so cache lookups never depend on the general writeback mux.
+  io.out_stores:=robs
+  val mem=io.cdbs(ALU_NUM)
+  for(j<-0 until ROBWidth){
+    when(mem.valid && mem.id===robs(j).id && !robs(j).ready && robs(j).type_ > 0.S){
+      io.out_stores(j).ready:=true.B
+      io.out_stores(j).dest:=mem.dest
+      io.out_stores(j).value:=mem.value
+    }
+  }
   io.out_reg_valid.foreach(_:=false.B)
   io.out_store_valid:=false.B
   io.out_halt:=false.B
@@ -121,8 +133,10 @@ class Committer extends Module{
       val reply=Mux1H(hits,io.cdbs)
       when((j.U(robBits.W)-l)<(r-l) && !robs(j).ready && hits.reduce(_||_)){
         completed(j).ready:=true.B
-        when(reply.dest===(-2).S){
-          completed(j).value:=robs(j).value+robs(j).value+reply.value
+        // The BRU only returns the misprediction bit. Keep it separate
+        // from store addresses, which may have the same bits as -2.
+        when(robs(j).type_ < 0.S){
+          completed(j).value:=Cat(robs(j).value(30,0),reply.value(0))
         }.otherwise{
           completed(j).dest:=reply.dest
           completed(j).value:=reply.value
@@ -167,13 +181,6 @@ class Committer extends Module{
                 retired(i):=true.B
                 branch_used(i+1):=true.B
                 proceed(i+1):= !rb.value(0) || hasRecovered
-                when (rb.value(0)===1.U && !hasRecovered)
-                {
-                    io.out_flush:=true.B
-                    io.out_flushval:=rb.id
-                    io.out_newaddr:=rb.dest.asUInt
-                    recovery_index:=index
-                }
                 io.out_predictor_valid := true.B
                 io.out_predictor_addr := ~(rb.type_.asUInt)
                 io.out_predictor_res :=  rb.value
@@ -191,21 +198,23 @@ class Committer extends Module{
     r:=r+io.valid_num
     l:=l+io.out_commit_num
     headOH:=UIntToOH(l+io.out_commit_num,ROBWidth)
-    // The BRU broadcasts through the registered CDB. Only live, unresolved ROB
-    // entries may redirect; a stale result from a squashed branch is ignored.
-    // There is one BRU result port and at most one live entry with this id.
-    // Physical indexing avoids a bank of rotating ROB muxes in this scan.
-    val branch_result=io.cdbs(ALU_NUM+1)
-    for(index<-0 until ROBWidth){
-        when((index.U(robBits.W)-l)<(r-l) && !robs(index).ready && robs(index).type_ < 0.S &&
-          branch_result.valid && branch_result.dest===(-2).S &&
-          branch_result.id===robs(index).id && branch_result.value(0)){
-          io.out_flush:=true.B
-          io.out_flushval:=robs(index).id
-          io.out_newaddr:=robs(index).dest.asUInt
-          recovery_index:=index.U
-        }
-    }
+    // Resolve the branch directly from the registered BRU result and ROB.
+    // A ready, unrecovered miss can also enter the window already resolved.
+    // Use the oldest live miss, including when the window wraps around.
+    val branch=io.cdbs(ALU_NUM+1)
+    val missed=VecInit((0 until ROBWidth).map { j =>
+      val rb=robs(j)
+      val fromBru=branch.valid && branch.dest===(-2).S &&
+        branch.id===rb.id && branch.value(0)
+      (j.U(robBits.W)-l)<(r-l) && rb.type_ < 0.S && !recovered(j) &&
+        Mux(rb.ready,rb.value(0),fromBru)
+    }).asUInt
+    val upper=missed & VecInit((0 until ROBWidth).map(j=>j.U>=l)).asUInt
+    val pickMiss=PriorityEncoderOH(Mux(upper.orR,upper,missed))
+    io.out_flush:=missed.orR
+    io.out_flushval:=Mux1H(pickMiss,robs.map(_.id))
+    io.out_newaddr:=Mux1H(pickMiss,robs.map(_.dest.asUInt))
+    recovery_index:=OHToUInt(pickMiss)
     when(io.out_flush){
       // Keep the branch and its predecessors. Older retirement/CDB updates above
       // remain effective; only the younger suffix is removed from the window.

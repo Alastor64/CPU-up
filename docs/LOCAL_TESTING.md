@@ -215,7 +215,7 @@ make synth APPIMAGE= YOSYS=yosys ABC=yosys-abc STA=sta \
 
 ### 同时验证三项门槛
 
-以下命令使用本分支提交的单文件 RTL。在同一目录构建仿真器、运行全部六个性能用例并执行课程默认综合。它按每项的整数指令数和周期数重新计算几何平均值。任一指标未达标、报告缺失或 RTL 哈希不同都会返回非零退出码。
+以下命令使用本分支提交的单文件 RTL。在同一目录构建仿真器、运行全部六个性能用例并执行课程默认综合。它按每项的整数指令数和周期数重新计算几何平均值。同时显示 300 MHz 的阶段结果。最终检查仍要求 IPC > 1.1、含 SRAM 面积 < 36,000 µm²、主频 > 500 MHz。任一指标未达最终要求、报告缺失或 RTL 哈希不同都会返回非零退出码。
 
 ```bash
 set -euo pipefail
@@ -252,10 +252,12 @@ area = report["area"]["area_um2"]
 timing = report["timing"]
 freq = timing["estimated_fmax_mhz"]
 print("IPC", ipc, "area (um^2)", area, "Fmax (MHz)", freq, "reports", out)
-ok = (timing["timing_analyzed"] and timing["clock_period_ns"] == 2.0
-      and all(v is not None and math.isfinite(v) for v in (ipc, area, freq))
-      and ipc > 1.1 and 0 < area < 36000 and freq > 500)
-raise SystemExit(0 if ok else 1)
+valid = (timing["timing_analyzed"] and timing["clock_period_ns"] == 2.0
+         and all(v is not None and math.isfinite(v) for v in (ipc, area, freq))
+         and ipc > 1.1 and 0 < area < 36000)
+print("300 MHz milestone", valid and freq >= 300)
+print("All final targets", valid and freq > 500)
+raise SystemExit(0 if valid and freq > 500 else 1)
 PY
 ```
 

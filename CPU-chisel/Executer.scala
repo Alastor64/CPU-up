@@ -278,12 +278,10 @@ class Executer(val memoryOrdering:Boolean=false) extends Module{
   val cur_rs = Reg(new RS)
   val in_process=RegInit(false.B)
   val temp_rs=WireDefault(0.U.asTypeOf(new RS))
-  val selected=Wire(Vec(RSWidth+1,Bool()))
   val out_cdb = WireDefault(0.U.asTypeOf(new CDB))
   val can_issue = WireInit(VecInit(Seq.fill(RSWidth)(true.B)))
   val woken = WireDefault(rss)
   val selected_offset = WireDefault(0.U(rsBits.W))
-  selected.foreach(_ := false.B)
   rss := woken
 
   io.out_space:= (RSWidth-1).U-(r-l)
@@ -296,21 +294,19 @@ class Executer(val memoryOrdering:Boolean=false) extends Module{
     r:=0.U
     in_process:=false.B
   }.otherwise{
-    for (i<-0 until ALU_NUM+2){//receive CDB
-      for (j<-0 until RSWidth)
-      {
-        when ((j.U(rsBits.W)-l)<(r-l) && io.cdbs(i).valid)
-        {
-            when (rss(j).q1 === io.cdbs(i).id.zext)
-            {
-                woken(j).q1:=(-1).S
-                woken(j).v1:=io.cdbs(i).value
-            }
-            when (rss(j).q2 === io.cdbs(i).id.zext)
-            {
-                woken(j).q2:=(-1).S
-                woken(j).v2:=io.cdbs(i).value
-            }
+    // Each live tag has a single producer. Compare wakeup tags in
+    // parallel and select the corresponding operand without a priority chain.
+    for (j<-0 until RSWidth) {
+      val left=io.cdbs.map(c=>c.valid && rss(j).q1===c.id.zext)
+      val right=io.cdbs.map(c=>c.valid && rss(j).q2===c.id.zext)
+      when ((j.U(rsBits.W)-l)<(r-l)){
+        when(left.reduce(_||_)){
+          woken(j).q1:=(-1).S
+          woken(j).v1:=Mux1H(left,io.cdbs.map(_.value))
+        }
+        when(right.reduce(_||_)){
+          woken(j).q2:=(-1).S
+          woken(j).v2:=Mux1H(right,io.cdbs.map(_.value))
         }
       }
     }
@@ -338,48 +334,34 @@ class Executer(val memoryOrdering:Boolean=false) extends Module{
           start_process:=true.B
         }
       }else{
-        selected(0):=false.B
-        for (i<-0 until RSWidth)
-        {
-          selected(i+1):=selected(i)
-          when (i.U<(r-l)&&woken(ringIndex(l,i.U)).q1=== (-1).S&&woken(ringIndex(l,i.U)).q2=== (-1).S && can_issue(i))
-          {
-            val len=Wire(UInt(32.W))
-            val rs=Wire(new RS)
-            val L1=Wire(UInt(32.W))
-            val R1=Wire(UInt(32.W))
-            val flag=Wire(Bool())
-            rs:=woken(ringIndex(l,i.U))
-            len:=Mux(rs.type_ === OP_TYPE.OP_LW,4.U(32.W),Mux(rs.type_ === OP_TYPE.OP_LH||rs.type_ === OP_TYPE.OP_LHU, 2.U(32.W),Mux(rs.type_ === OP_TYPE.OP_LB||rs.type_ === OP_TYPE.OP_LBU,1.U(32.W),0.U(32.W))))
-            L1:=(rs.v1.asSInt+rs.v2(11,0).asSInt).asUInt
-            R1:=L1+len
-            flag:=false.B
-            when (len=/=0.U){
-              for (j<-0 until i){
-                val tp=Wire(UInt(32.W))
-                val temp_rs=Wire(new RS)
-                val L2=Wire(UInt(32.W))
-                val R2=Wire(UInt(32.W))
-                temp_rs:=woken(ringIndex(l,j.U))
-                tp := Mux(temp_rs.type_ === OP_TYPE.OP_SB,1.U(32.W),Mux(temp_rs.type_ === OP_TYPE.OP_SH, 2.U(32.W),Mux(temp_rs.type_ === OP_TYPE.OP_SW,4.U(32.W),0.U(32.W))))
-                L2:=(temp_rs.v1.asSInt+temp_rs.dest(11,0).asSInt).asUInt
-                R2:=L2+tp
-                when(tp=/=0.U&&(temp_rs.q1=/= (-1).S||(L2<R1&&L1<R2))){
-                  flag:=true.B
-                }
-              }
-            }
-            when (selected(i)===false.B&&flag===false.B)
-            {
-              selected(i+1):=true.B
-              temp_rs:=rs
-              cur_rs:=rs
-              selected_offset:=i.U
-              l:=l+1.U
-              start_process:=true.B
-
-            }
-          }
+        // Compare low address bits before wakeup. Unknown bases stall
+        // younger loads. A low-byte alias may stall a disjoint access, but
+        // no actual byte overlap can escape this test, even across a page.
+        val queue=(0 until RSWidth-1).map(i=>rss(ringIndex(l,i.U)))
+        def size(op:OP_TYPE.Type,byte:Seq[OP_TYPE.Type],half:Seq[OP_TYPE.Type],word:OP_TYPE.Type):UInt=
+          Mux(op===word,4.U,Mux(half.map(op===_).reduce(_||_),2.U,
+            Mux(byte.map(op===_).reduce(_||_),1.U,0.U)))
+        val loads=queue.map(x=>size(x.type_,Seq(OP_TYPE.OP_LB,OP_TYPE.OP_LBU),
+          Seq(OP_TYPE.OP_LH,OP_TYPE.OP_LHU),OP_TYPE.OP_LW))
+        val stores=queue.map(x=>size(x.type_,Seq(OP_TYPE.OP_SB),Seq(OP_TYPE.OP_SH),OP_TYPE.OP_SW))
+        val loadLow=queue.map(x=>x.v1(7,0)+x.v2(7,0))
+        val storeLow=queue.map(x=>x.v1(7,0)+x.dest.asUInt(7,0))
+        // LSU address generation starts from registered operands. A newly
+        // woken head can still take the immediate cache path next cycle.
+        val ready=rss.map(x=>x.q1===(-1).S && x.q2===(-1).S)
+        val eligible=VecInit(queue.indices.map { i =>
+          val block=(0 until i).map { j =>
+            val conflict=(loadLow(i)-storeLow(j))<stores(j) || (storeLow(j)-loadLow(i))<loads(i)
+            stores(j)=/=0.U && (queue(j).q1=/=(-1).S || queue(i).q1=/=(-1).S || conflict)
+          }.foldLeft(false.B)(_||_)
+          i.U<(r-l) && VecInit(ready)(ringIndex(l,i.U)) && can_issue(i) && (loads(i)===0.U || !block)
+        })
+        val offset=PriorityEncoder(eligible.asUInt)
+        when(eligible.asUInt.orR){
+          temp_rs:=rss(ringIndex(l,offset))
+          selected_offset:=offset
+          l:=l+1.U
+          start_process:=true.B
         }
       }
     }
@@ -737,6 +719,30 @@ class LSU extends Executer(memoryOrdering=true){
     }
   }
 
+  // This check uses only the registered head and the low address bits.
+  // A store is at most four bytes. A match on the low byte is a
+  // conservative reason to defer, never a reason to forward store data.
+  val first=rss(l)
+  val firstAddr=first.v1+first.v2(11,0).asSInt.pad(32).asUInt
+  def mayCover(addr:UInt):Bool=(firstAddr(7,0)-addr(7,0))(7,2)===0.U
+  val bufferedStore=(0 until storeBufferWidth).map(k=>
+    lsuIO.store_valid(k) && mayCover(lsuIO.store_addr(k))).reduce(_||_)
+  val pendingStore=(0 until ROBWidth).map { j =>
+    val rb=lsuIO.robs(j)
+    (j.U(robBits.W)-lsuIO.l)<(lsuIO.r-lsuIO.l) && rb.type_ > 0.S &&
+      older(rb.id,first.id) && (!rb.ready || mayCover(rb.dest.asUInt))
+  }.reduce(_||_)
+  val unused=PriorityEncoder(~load_valid.asUInt)
+  val early= !io.clear_valid && !io.squash_valid && !in_process && l=/=r &&
+    isLoad(first.type_) && first.q1===(-1).S && first.q2===(-1).S &&
+    !load_valid.asUInt.andR && !request_slots.asUInt.orR &&
+    !bufferedStore && !pendingStore
+  when(early){
+    lsuIO.out_valid:=true.B
+    lsuIO.out_id:=unused
+    lsuIO.out_addr:=firstAddr
+  }
+
   when(io.clear_valid || io.squash_valid){
     for(i<-0 until loadConcurrency){
       when(io.clear_valid || older(io.clear_id.asUInt,load_rs(i).id)){
@@ -764,7 +770,9 @@ class LSU extends Executer(memoryOrdering=true){
     }
 
     val len=WireDefault(0.U(32.W))
-    val L=WireDefault(0.U(32.W))
+    // Add each base and displacement in parallel with queue selection.
+    val addresses=VecInit(rss.map(x=>x.v1+x.v2(11,0).asSInt.pad(32).asUInt))
+    val L=addresses(ringIndex(l,selected_offset))
     val vals=Wire(Vec(4,UInt(9.W)))
     for(i<-0 until 4){vals(i):=0x100.U}
     when(start_process){
@@ -772,12 +780,17 @@ class LSU extends Executer(memoryOrdering=true){
         Mux(temp_rs.type_ === OP_TYPE.OP_LH || temp_rs.type_ === OP_TYPE.OP_LHU,2.U,
           Mux(temp_rs.type_ === OP_TYPE.OP_LB || temp_rs.type_ === OP_TYPE.OP_LBU,1.U,0.U)))
       when(len=/=0.U){
-        L:=(temp_rs.v1.asSInt+temp_rs.v2(11,0).asSInt).asUInt
         // A store can cover a byte only if its start is within three bytes
-        // of L. Share one full-width difference across the four byte lanes.
+        // of L. Check the current and adjacent eight-byte blocks.
+        val page=L(31,3)
+        val prevPage=page-1.U
+        val nextPage=page+1.U
         def bytesFrom(addr: UInt, data: UInt, mask: UInt, active: Bool) = {
-          val delta=L-addr
-          val near=delta(31,2).andR || !delta(31,2).orR
+          val delta=L(2,0)-&addr(2,0)
+          val borrow=delta(3)
+          val near=Mux(delta(2),
+            Mux(borrow,addr(31,3)===page,addr(31,3)===nextPage),
+            Mux(borrow,addr(31,3)===prevPage,addr(31,3)===page))
           val bytes=data.asTypeOf(Vec(4,UInt(8.W)))
           (0 until 4).map { lane =>
             val index=delta(2,0)+lane.U
@@ -813,21 +826,12 @@ class LSU extends Executer(memoryOrdering=true){
         }
         val needs_memory=VecInit((0 until 4).map{i=>i.U<len && vals(i)===0x100.U}).asUInt.orR
         when(needs_memory || response_present){
-          val available=VecInit((0 until loadConcurrency).map(i=>
-            !load_valid(i) || (response_fire && response_id===i.U)))
-          val alloc_id=PriorityEncoder(available.asUInt)
+          val alloc_id=Mux(load_valid.asUInt.andR,response_id,unused)
           load_local(alloc_id):= !needs_memory
           load_valid(alloc_id):=true.B
-          // An older buffered request always wins. A just-completed LSU slot
-          // can still belong to a CPU replay, so never bypass on its reuse.
-          val bypass=needs_memory && !request_slots.asUInt.orR &&
-            !(response_fire && response_id===alloc_id)
-          when(bypass){
-            lsuIO.out_valid:=true.B
-            lsuIO.out_id:=alloc_id
-            lsuIO.out_addr:=L
-          }
-          load_issued(alloc_id):=bypass && lsuIO.addr_received
+          // Only an already-ready head with no possible first-byte
+          // forwarding can start a lookup immediately. The rest are queued.
+          load_issued(alloc_id):=early && lsuIO.addr_received
           load_discard(alloc_id):=false.B
           load_rs(alloc_id):=temp_rs
           load_addr(alloc_id):=L

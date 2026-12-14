@@ -78,8 +78,21 @@ object CommitterTests extends App {
     store.dest.poke(0x1004.S);store.value.poke(0x5678.U)
     d.io.out_robs(0).ready.expect(true.B);d.io.out_robs(0).dest.expect(0x1004.S)
     d.io.out_robs(0).value.expect(0x5678.U);d.io.out_commit_num.expect(0.U)
+    d.io.out_stores(0).ready.expect(true.B)
+    d.io.out_stores(0).dest.expect(0x1004.S);d.io.out_stores(0).value.expect(0x5678.U)
     d.clock.step();idle();d.io.out_store_valid.expect(true.B)
     d.io.out_store_addr.expect(0x1004.U);d.io.out_store_value.expect(0x5678.U)
+
+    // A store address can have the bit pattern of a BRU destination.
+    // It must reach the forwarding port and retire without becoming a branch.
+    clear();enqueue(Entry(701,0,0,2,ready=false));d.clock.step();idle()
+    store.valid.poke(true.B);store.id.poke(tag(701))
+    store.dest.poke((-2).S);store.value.poke(0x1235.U)
+    d.io.out_stores(0).dest.expect((-2).S);d.io.out_stores(0).value.expect(0x1235.U)
+    d.io.out_store_valid.expect(true.B);d.io.out_store_addr.expect("hfffffffe".U)
+    d.io.out_store_value.expect(0x1235.U);d.io.out_flush.expect(false.B)
+    d.io.store_received.poke(true.B);d.io.out_commit_num.expect(1.U)
+    d.clock.step();idle();d.io.out_store_valid.expect(false.B)
 
     // Start a full group at the last slot so the lane indices wrap to 0.
     clear()

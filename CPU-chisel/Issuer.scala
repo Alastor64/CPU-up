@@ -61,7 +61,7 @@ class Issuer extends Module{
   val prods=Wire(Vec(32*(issueWidth+1),SInt(prodBits.W)))
   val should_break=Wire(Vec(issueWidth+1,Bool()))
   val out_num=Wire(Vec(issueWidth+1,UInt(32.W)))
-  val out_pc_val=Wire(Vec(issueWidth+1,UInt(32.W)))
+  val jalrTarget=WireInit(VecInit(Seq.fill(issueWidth)(0.U(32.W))))
   val l=RegInit(0.U(issuePtrBits.W))
   val r=RegInit(0.U(issuePtrBits.W))
   val startALU=RegInit(0.U(aluBits.W))//the first alu to select
@@ -78,7 +78,6 @@ class Issuer extends Module{
     for(j<-0 until 32){prods((i+1)*32+j):=prods(i*32+j)}
     should_break(i+1):=should_break(i)
     out_num(i+1):=out_num(i)
-    out_pc_val(i+1):=out_pc_val(i)
   }
   for(j<-0 until 32){ io.out_prod(j):=io.reg(j).prod }
 
@@ -96,7 +95,6 @@ class Issuer extends Module{
   }
   r:=r+accepted
 
-  out_pc_val(0):=nex_want
   should_break(0):=false.B
   out_num(0):=0.U(32.W)
   for (j<-0 until 32){
@@ -118,6 +116,19 @@ class Issuer extends Module{
   val isBranch=packet.map(op=>Seq(OP_TYPE.OP_BEQ,OP_TYPE.OP_BNE,OP_TYPE.OP_BLT,
     OP_TYPE.OP_BGE,OP_TYPE.OP_BLTU,OP_TYPE.OP_BGEU)
     .map(x=>op.type_ === x).reduce(_||_))
+  // A valid prefix only needs adjacent PC comparisons. Calculate each
+  // successor independently, then select the last accepted instruction.
+  val nextPC=(0 until issueWidth).map { i =>
+    val op=packet(i)
+    val pc=packetPC(i)
+    val fallthrough=pc+4.U
+    val direct=pc+op.r1(20,0).asSInt.pad(32).asUInt
+    val taken=pc+op.rd(12,0).asSInt.pad(32).asUInt
+    Mux(op.type_ === OP_TYPE.OP_JAL,direct,
+      Mux(isBranch(i) && predictions(i)(0),taken,fallthrough))
+  }
+  val after=VecInit(nex_want +: nextPC.indices.map(i=>
+    Mux(packet(i).type_ === OP_TYPE.OP_JALR,jalrTarget(i),nextPC(i))))
   // Space checks are independent of earlier operand and PC checks. Only a
   // prefix can issue, so all earlier requests count when testing lane i.
   def earlier(requests:Seq[Bool],i:Int):UInt =
@@ -138,16 +149,15 @@ class Issuer extends Module{
 
             should_break(i+1):=should_break(i)
             out_num(i+1):=out_num(i)
-            out_pc_val(i+1):=out_pc_val(i)
             val lanePC=packetPC(i)
             when (should_break(i)===false.B &&i.U < (r-startingPoint)&&i.U<io.committer_space){
-                when (lanePC=/=out_pc_val(i))//needs to change pc val
+                when (lanePC=/=(if(i==0) nex_want else nextPC(i-1)))
                 {
                     io.out_pc_val_changed:=true.B
                     should_break(i+1):=true.B
                 }.otherwise
                 {
-                    val halt=Wire(UInt(2.W))//0 ok, 1 no space halt, 2 jump triggered
+                    val halt=Wire(UInt(2.W))//0 ok, 1 no space halt, 2 redirect, 3 end group
                     halt:=0.U
                     val rs=WireDefault(0.U.asTypeOf(new RS))
                     val rob=Wire(new ROB)
@@ -236,7 +246,6 @@ class Issuer extends Module{
                                 executer_type:=alu_id
                                 rob.id:=tag
                                 rob.dest:=rd.asSInt
-                                out_pc_val(i+1):=lanePC+4.U
                             }
                         }
                         is(OP_TYPE.OP_ADDI, OP_TYPE.OP_ANDI, OP_TYPE.OP_ORI, OP_TYPE.OP_XORI, OP_TYPE.OP_SLLI,
@@ -261,7 +270,6 @@ class Issuer extends Module{
                                 executer_type:=alu_id
                                 rob.id:=tag
                                 rob.dest:=rd.asSInt
-                                out_pc_val(i+1):=lanePC+4.U
                             }
                         }
                         is(OP_TYPE.OP_LB, OP_TYPE.OP_LBU, OP_TYPE.OP_LH, OP_TYPE.OP_LHU, OP_TYPE.OP_LW){
@@ -284,7 +292,6 @@ class Issuer extends Module{
                                 executer_type:=ALU_NUM.U//lsu
                                 rob.id:=tag
                                 rob.dest:=rd.asSInt
-                                out_pc_val(i+1):=lanePC+4.U
                             }
                         }
                         is(OP_TYPE.OP_SB, OP_TYPE.OP_SH, OP_TYPE.OP_SW){
@@ -313,7 +320,6 @@ class Issuer extends Module{
                                 executer_type:=ALU_NUM.U//lsu
                                 rob.id:=tag
                                 rob.type_ := Mux(rs.type_ === OP_TYPE.OP_SB,1.S,Mux(rs.type_ === OP_TYPE.OP_SH,2.S,4.S))
-                                out_pc_val(i+1):=lanePC+4.U
                             }
                         }
                         is(OP_TYPE.OP_BEQ, OP_TYPE.OP_BGE, OP_TYPE.OP_BGEU,OP_TYPE.OP_BLT, OP_TYPE.OP_BLTU, OP_TYPE.OP_BNE){
@@ -345,7 +351,6 @@ class Issuer extends Module{
                                 rob.dest:=Mux(rs.dest=/=0.S,lanePC+4.U,(lanePC.asSInt+rd(12, 0).asSInt).asUInt).asSInt
                                 rob.type_ := (~lanePC).asSInt
                                 rob.value:=predictions(i)
-                                out_pc_val(i+1):=Mux(rs.dest=/=0.S,(lanePC.asSInt+rd(12,0).asSInt).asUInt,lanePC+4.U)
                                 halt := Mux(rs.dest =/= 0.S && !btb_applied, 2.U, 0.U)
                             }
                         }
@@ -360,7 +365,6 @@ class Issuer extends Module{
                                 executer_type:=alu_id
                                 rob.id:=tag
                                 rob.dest:=rd.asSInt
-                                out_pc_val(i+1):=(lanePC.asSInt+r1(20,0).asSInt).asUInt
                                 val btb_applied=predictions(i)(31)
                                 halt:=Mux(btb_applied,0.U,2.U)
                             }
@@ -378,14 +382,13 @@ class Issuer extends Module{
                                 rob.dest:=rd.asSInt
                                 val base=Mux(prod1===(-1).S,io.reg(r1(4,0)).value,temp1)
                                 val target=(base+r2(11,0).asSInt.pad(32).asUInt)&"hfffffffe".U
-                                out_pc_val(i+1):=target
+                                jalrTarget(i):=target
                                 io.out_jalr_valid:=true.B
                                 io.out_jalr_pc:=lanePC
                                 io.out_jalr_target:=target
-                                // The next buffered PC is checked against this resolved
-                                // target before issue, including stale BTB predictions.
-                                val btb_applied=predictions(i)(31)
-                                halt:=Mux(btb_applied,0.U,2.U)
+                                // Check an indirect BTB prediction against nex_want
+                                // next cycle, before issuing the next buffered PC.
+                                halt:=Mux(predictions(i)(31),3.U,2.U)
                             }
                         }
                         is(OP_TYPE.OP_AUIPC){
@@ -399,7 +402,6 @@ class Issuer extends Module{
                                 executer_type:=alu_id
                                 rob.id:=tag
                                 rob.dest:=rd.asSInt
-                                out_pc_val(i+1):=lanePC+4.U
                             }
                         }
                         is(OP_TYPE.OP_LUI){
@@ -413,7 +415,6 @@ class Issuer extends Module{
                                 executer_type:=alu_id
                                 rob.id:=tag
                                 rob.dest:=rd.asSInt
-                                out_pc_val(i+1):=lanePC+4.U
                             }
                         }
                     }
@@ -433,8 +434,9 @@ class Issuer extends Module{
         //output and update
         io.out_valid:=out_num(issueWidth)
         l:=startingPoint+out_num(issueWidth)
-        io.out_new_pc_val:=out_pc_val(issueWidth)
-        nex_want:=out_pc_val(issueWidth)
+        val resume=after(out_num(issueWidth)(log2Ceil(issueWidth+1)-1,0))
+        io.out_new_pc_val:=resume
+        nex_want:=resume
         for (i<-0 until 32){
             io.out_prod(i):=prods(32*issueWidth+i)
         }

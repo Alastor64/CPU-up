@@ -170,6 +170,33 @@ object LsuTests extends App {
     response(direct,0x1234);d.io.out_cdb.id.expect(8.U);d.io.out_cdb.valid.expect(true.B)
     d.io.out_cdb.value.expect(0x1234.U);d.clock.step()
     d.lsuIO.addr_valid.poke(false.B);d.io.out_cdb.valid.expect(false.B)
+    // An address arriving over CDB uses the queued path, even at the head.
+    // The old v1 must never escape before the producer supplies the base.
+    fresh();d.io.rs(0).q1.poke(3.S);d.io.rs(0).v2.poke(0xffc.U)
+    enqueue(9,0x777);d.lsuIO.out_valid.expect(false.B)
+    d.io.cdbs(0).valid.poke(true.B);d.io.cdbs(0).id.poke(3.U)
+    d.io.cdbs(0).value.poke(0x2004.U);d.lsuIO.out_valid.expect(false.B)
+    d.clock.step();d.io.cdbs(0).valid.poke(false.B)
+    d.lsuIO.out_addr.expect(0x2000.U)
+    val queued=ack();d.lsuIO.out_valid.expect(false.B)
+    response(queued,0x1234);d.io.out_cdb.valid.expect(true.B)
+    d.io.out_cdb.id.expect(9.U);d.io.out_cdb.value.expect(0x1234.U)
+    d.clock.step();d.lsuIO.addr_valid.poke(false.B);d.io.out_cdb.valid.expect(false.B)
+
+    // An equal low byte may delay a request but must never forward data.
+    // Also check a true partial overlap across an eight-byte boundary.
+    for((addr,expected)<-Seq((0x2100,0x11223344L),(0x1ffe,0x1122aabbL))){
+      fresh();d.lsuIO.store_valid(0).poke(true.B)
+      d.lsuIO.store_addr(0).poke(addr.U);d.lsuIO.store_mask(0).poke(15.U)
+      d.lsuIO.store_value(0).poke("haabbccdd".U)
+      enqueue(12,0x2000);d.lsuIO.out_valid.expect(false.B);d.io.out_cdb.valid.expect(false.B)
+      d.clock.step();d.lsuIO.out_addr.expect(0x2000.U)
+      val slot=ack();response(slot,0x11223344L)
+      d.io.out_cdb.valid.expect(true.B);d.io.out_cdb.id.expect(12.U)
+      d.io.out_cdb.value.expect(expected.U)
+      d.clock.step();d.lsuIO.addr_valid.poke(false.B);d.lsuIO.out_valid.expect(false.B)
+    }
+
     // A stalled address is retained and an incoming request cannot replace it.
     fresh();enqueue(9,0x1900);d.lsuIO.out_valid.expect(true.B)
     val held=d.lsuIO.out_id.peek().litValue
