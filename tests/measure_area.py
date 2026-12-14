@@ -38,10 +38,11 @@ def main():
     parser.add_argument("--asap7-lib", type=Path, required=True)
     parser.add_argument("--filelist", type=Path, default=ROOT / "verilog/filelist.f")
     parser.add_argument("--out", type=Path, default=ROOT / "build/area")
-    parser.add_argument("--mode", choices=("opt", "diagnose", "hierarchy", "flat-nodch", "flat-nf"),
+    parser.add_argument("--mode", choices=("opt", "diagnose", "hierarchy", "constrained-nodch",
+                                          "flat-nodch", "flat-nf"),
                         default="opt", help="hierarchy preserves module boundaries without "
-                        "opt_hier. flat-nodch skips choice synthesis. flat-nf runs a direct "
-                        "ABC mapping. Both alternative ABC scripts are diagnostic only.")
+                        "opt_hier. constrained-nodch skips choice synthesis with sizing. "
+                        "flat-nodch and flat-nf are legacy diagnostics without sizing.")
     parser.add_argument("--prepare-only", action="store_true",
                         help="Prepare elaboration, SRAM models and synth.ys for checkpointed runs")
     args = parser.parse_args()
@@ -78,14 +79,25 @@ def main():
     all_library_args = " ".join("-liberty " + quote(p) for p in [*libs, *ram_libs])
     seq = next(p for p in libs if "_SEQ_" in p.name)
     synth_flags = {"opt": " -flatten", "diagnose": " -hieropt",
-                   "hierarchy": "", "flat-nodch": " -flatten", "flat-nf": " -flatten"}
+                   "hierarchy": "", "constrained-nodch": " -flatten",
+                   "flat-nodch": " -flatten", "flat-nf": " -flatten"}
     abc_command = "abc"
-    if args.mode == "flat-nodch":
+    constraints = None
+    constraint_args = ""
+    if args.mode not in ("flat-nodch", "flat-nf"):
+        constraints = {"driving_cell": "INVx1_ASAP7_75t_R", "output_load_ff": 5.0}
+        path = out / "abc.constr"
+        path.write_text(f"set_driving_cell {constraints['driving_cell']}\n"
+                        f"set_load {constraints['output_load_ff']:.12g}\n")
+        constraint_args = " -constr " + quote(path)
+    if args.mode in ("flat-nodch", "constrained-nodch"):
         # Yosys 0.63 liberty script with only the expensive &dch -f step omitted.
         # Keep this in a separate output directory and label the non-course result.
-        print("Diagnostic only: flat-nodch skips &dch -f. Use opt for course area.", flush=True)
+        print(f"Diagnostic only: {args.mode} skips &dch -f. Use opt for course area.", flush=True)
         abc_command += (" -script +strash;&get,-n;&fraig,-x;&put;scorr;dc2;dretime;"
                         "retime,-o,-D,2000;strash;&get,-n;&nf,-D,2000;&put")
+        if constraints:
+            abc_command += ";buffer;upsize,-D,2000;dnsize,-D,2000;stime,-p"
     elif args.mode == "flat-nf":
         print("Diagnostic only: direct &nf mapping. Use opt for course results.", flush=True)
         abc_command += " -script +strash;&get,-n;&nf,-D,2000;&put"
@@ -95,7 +107,7 @@ def main():
         "synth -top student_top -noabc" + synth_flags[args.mode],
         "check -assert", "select -assert-none a:init t:$dlatch* t:$_DLATCH*",
         "dfflibmap -liberty " + quote(seq),
-        abc_command + " -exe " + quote(abc) + " " + library_args + " -D 2000",
+        abc_command + " -exe " + quote(abc) + " " + library_args + constraint_args + " -D 2000",
         "clean", "delete t:$scopeinfo", "clean -purge",
         "hilomap -hicell TIEHIx1_ASAP7_75t_R H -locell TIELOx1_ASAP7_75t_R L",
         "check -assert -mapped",
@@ -116,6 +128,7 @@ def main():
                        json.loads((out / "stat.json").read_text()), macros)
     report = {"mode": args.mode, "area": area, "sram_model": MODEL,
               "timing_analyzed": False, "abc_target_period_ns": 2.0,
+              "abc_constraints": constraints, "diagnostic_only": True,
               "inputs": [identity(p) for p in [*sources, RAM_SOURCE]],
               "normalized_input": identity(normalized),
               "libraries": [identity(p) for p in [*libs, *ram_libs]],

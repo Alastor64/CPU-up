@@ -182,17 +182,22 @@ PYCODE
 
 ### 诊断映射
 
-默认 ABC 长时间停在 `&dch -f` 时，可以改用 `flat-nodch` 单独诊断。它沿用相同的扁平化、单元库、FakeRAM 和 2 ns 目标，省略 Yosys 0.63 默认脚本中生成等价逻辑选择的 `&dch -f`。其余映射及面积核对保持不变。**此结果仅作诊断，课程评测应使用上面的 `opt`。** 两种模式写入独立目录，内存紧张时建议顺序运行。
+如果默认综合长时间停在 `&dch -f`，可用 `constrained-nodch` 对比两版 RTL。它在 Yosys 0.63 的默认 ABC 脚本中仅跳过等价选择生成 `&dch -f`。映射保留课程的驱动单元、5 fF 负载、`buffer`、`upsize` 和 `dnsize`。如需正式结果，请用下一节的 `make synth MODE=opt`。内存紧张时依次运行。
 
 ```bash
-python3 tests/measure_area.py --mode flat-nodch \
+python3 tests/measure_area.py --mode constrained-nodch --sta sta \
   --filelist build/area-input/filelist.f --out build/area \
   --yosys yosys --abc yosys-abc --sv2v sv2v --asap7-lib /opt/asap7/lib
-cmp build/area/flat-nodch/student_top.v verilog/generated/student_top.sv
-python3 -c 'import json; print(json.load(open("build/area/flat-nodch/report.json"))["area"]["area_um2"])'
+cmp build/area/constrained-nodch/student_top.v verilog/generated/student_top.sv
+python3 - <<'PYCODE'
+import json
+from pathlib import Path
+r = json.loads(Path("build/area/constrained-nodch/report.json").read_text())
+print("Diagnostic", r["area"]["area_um2"], r["timing"]["estimated_fmax_mhz"])
+PYCODE
 ```
 
-使用 `--mode flat-nf` 会在触发器映射后直接运行 ABC 的 `strash` 和 `&nf -D 2000`，输出目录为 `build/area/flat-nf`。此模式只用于快速比较 RTL。要复现下方的诊断报告，在上述命令中将 `flat-nodch` 全部替换为 `flat-nf`。在诊断命令中增加 `--sta sta` 可调用仓库的时序分析，结果写入同目录的 `timing.json` 和 `timing.rpt`，并计入 `report.json` 的 `timing` 字段。
+旧版 `flat-nodch` 和 `flat-nf` 保留用于复查历史数字。二者均未提供 ABC 的 `-constr`，后者还省略了大部分逻辑优化。这些网表的时序不能代表课程预估主频。
 
 ### 课程时序检查
 
@@ -206,10 +211,7 @@ make synth APPIMAGE= YOSYS=yosys ABC=yosys-abc STA=sta \
   | tee build/local-synth.log
 ```
 
-完成后查看 `build/local-synth/opt/report.json` 和 `timing.rpt`。请读取 `timing.estimated_fmax_mhz` 判断频率是否大于 500 MHz。2 ns 只是目标周期。
-
-六项性能用例的几何平均 IPC 为 **1.12323**，扁平化诊断映射 `flat-nf` 的总面积为 **30,620.27 µm²**，OpenSTA 估计最高频率为 **44.32 MHz**。**尚未同时达标。** 本次诊断在扁平化和触发器映射后直接运行 ABC 的 `strash` 和 `&nf -D 2000`。面积与时序仅适用于这份诊断网表，课程默认 `opt` 尚未完成 ABC 的 `&dch -f`，因此还没有正式面积和主频。
-
+完成后查看 `build/local-synth/opt/report.json` 和 `timing.rpt`。本分支对齐[课程框架 302f0cf](https://github.com/ACMClassCourse-2025/RISC-V-CPU-2026/tree/302f0cf3cccdaa5de084a2120e0d950c663e4cf5) 的综合入口。检查 `abc_constraints.driving_cell` 为 `INVx1_ASAP7_75t_R`，`output_load_ff` 为 5。2 ns 是综合目标。OpenSTA 在 ASAP7 RVT TT 与 FakeRAM 库上，采用 0.05 ns 时钟不确定度、0.05 ns 时钟转换时间、0.2 ns 最大输入输出延迟、5 fF 输出负载。按建立时间、最小脉宽和最小周期检查二分搜索可行周期，精度为 0.001 ns。使用报告的 `timing.estimated_fmax_mhz` 判定是否严格超过 500 MHz，其值为 1000 除以 `timing.minimum_period_ns`。测试记录见 [PERFORMANCE.md](../CPU-chisel/PERFORMANCE.md)。
 
 ### 同时验证三项门槛
 
@@ -244,6 +246,8 @@ report = json.loads((out / "synth/opt/report.json").read_text())
 digest = (out / "input.sha256").read_text().split()[0]
 if report["mode"] != "opt" or report["inputs"][0]["sha256"] != digest:
     raise SystemExit("请检查综合模式和输入 RTL")
+if report.get("abc_constraints") != {"driving_cell": "INVx1_ASAP7_75t_R", "output_load_ff": 5.0}:
+    raise SystemExit("缺少课程 ABC 约束或驱动、负载配置不同")
 area = report["area"]["area_um2"]
 timing = report["timing"]
 freq = timing["estimated_fmax_mhz"]
