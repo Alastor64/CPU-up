@@ -71,7 +71,7 @@ make perf APPIMAGE= SIM=build/local/sim MAX_CYCLES=100000000 LATENCY=10 \
 
 默认集合由 `testcases/perf_*` 自动发现，包含且仅包含 `perf_median`、`perf_multiply`、`perf_qsort`、`perf_rsort`、`perf_towers` 和 `perf_vvadd`。`config.mk` 不再配置 correctness 程序作为默认 IPC benchmark。
 
-`SIM=` 复用构建好的仿真器。使用 `LATENCY=10`、`MAX_CYCLES=100000000` 时，当前版本六项性能用例的几何平均 IPC 为 **1.11796**。测试集固定在 `29f980727f7d99a1842a58f34091c7579ba3fe85`。逐项结果见[性能记录](../CPU-chisel/PERFORMANCE.md)。
+`SIM=` 复用构建好的仿真器。使用 `LATENCY=10`、`MAX_CYCLES=100000000` 时，当前版本六项性能用例的几何平均 IPC 为 **1.11802941**。测试集固定在 `29f980727f7d99a1842a58f34091c7579ba3fe85`。逐项结果见[性能记录](../CPU-chisel/PERFORMANCE.md)。
 
 只运行一个官方性能用例：
 
@@ -144,7 +144,8 @@ PY
 ```bash
 scala-cli run CPU-chisel --server=false --jvm system -M cpu2026.CommitterTests
 scala-cli run CPU-chisel --server=false --jvm system -M cpu2026.LsuTests
-# 可选的算术模块回归
+scala-cli run CPU-chisel --server=false --jvm system -M cpu2026.IssueTests
+# 算术和保留站回归
 scala-cli run CPU-chisel --server=false --jvm system -M cpu2026.ModuleTests
 python3 tests/regression.py --sim build/local/sim
 for case_dir in testcases/correctness_*; do
@@ -154,7 +155,16 @@ for case_dir in testcases/correctness_*; do
 done
 ```
 
-本版 `correctness_tak` 为 925,423 周期。Verilator 5.032 与 chiseltest 6 配合时，模块测试若缺少 `__pch.h.fast` 或 `__pch.h.slow`，可在命令前加 `MAKEFLAGS='VK_PCH_I_FAST= VK_PCH_I_SLOW='`。本轮三个模块测试入口均通过。
+本版 `correctness_tak` 为 925,423 周期。Verilator 5.032 与 chiseltest 6 配合时，模块测试若缺少 `__pch.h.fast` 或 `__pch.h.slow`，可在命令前加 `MAKEFLAGS='VK_PCH_I_FAST= VK_PCH_I_SLOW='`。本轮四个模块测试入口均通过。
+
+### 复核访存转发和脏行回写
+
+在上文普通和背压仿真器构建完成后执行以下命令。每个程序随机交错同组地址上的读写和错误路径 store。带 `--memory --stress` 时，脚本依次切换 1、2、4、8 个在途读请求和 1、40、1,000 周期的写响应延迟，写响应握手时更新内存。
+
+```bash
+python3 tests/regression.py --sim build/local/sim --memory --seeds 12
+python3 tests/regression.py --sim build/stress-local/sim --memory --stress --seeds 24
+```
 
 ## 3. 整机面积
 
@@ -213,6 +223,49 @@ make synth APPIMAGE= YOSYS=yosys ABC=yosys-abc STA=sta \
 
 完成后查看 `build/local-synth/opt/report.json` 和 `timing.rpt`。本分支对齐[课程框架 302f0cf](https://github.com/ACMClassCourse-2025/RISC-V-CPU-2026/tree/302f0cf3cccdaa5de084a2120e0d950c663e4cf5) 的综合入口。检查 `abc_constraints.driving_cell` 为 `INVx1_ASAP7_75t_R`，`output_load_ff` 为 5。2 ns 是综合目标。OpenSTA 在 ASAP7 RVT TT 与 FakeRAM 库上，采用 0.05 ns 时钟不确定度、0.05 ns 时钟转换时间、0.2 ns 最大输入输出延迟、5 fF 输出负载。按建立时间、最小脉宽和最小周期检查二分搜索可行周期，精度为 0.001 ns。使用报告的 `timing.estimated_fmax_mhz` 判定是否严格超过 500 MHz，其值为 1000 除以 `timing.minimum_period_ns`。测试记录见 [PERFORMANCE.md](../CPU-chisel/PERFORMANCE.md)。
 
+### 复核 500 MHz 下的所有建立时间终点
+
+以下命令复用上一步的网表、库和时钟约束，为每个终点保留一条最慢路径。报告写入单独的临时子目录。本次运行得到 24,364 个通过的终点，0 个违例，最差建立裕量为 +0.149610 ns。严格超过 500 MHz 还需要检查课程二分搜索返回的主频。
+
+```bash
+python3 - <<'PYCODE'
+from pathlib import Path
+import hashlib, json, subprocess, tempfile
+
+q = Path("build/local-synth/opt").resolve()
+report = json.loads((q / "report.json").read_text())
+timing = report["timing"]
+assert report["mode"] == "opt" and timing["clock_period_ns"] == 2.0
+assert report["inputs"][0]["sha256"] == hashlib.sha256(Path("verilog/generated/student_top.sv").read_bytes()).hexdigest()
+out = Path(tempfile.mkdtemp(prefix="check500-", dir=q))
+# 复用课程生成的加载脚本和约束，切换到独立的报告目录。
+load = (q / "timing.tcl").read_text().split('source "')[0]
+constraints = Path("scripts/timing.tcl").read_text().split("set target_slack [worst_setup]")[0]
+check = load + f'set report_dir "{out}"\n' + constraints + """
+set slack [worst_setup]
+set clocks_ok [clock_checks_pass]
+report_checks -path_delay max -group_path_count 45000 -endpoint_path_count 1 -format end -digits 4 > $report_dir/endpoints.rpt
+set f [open $report_dir/check.txt w]
+puts $f "$clock_period $slack $clocks_ok"
+close $f
+} message]} {
+    puts stderr $message
+    exit 1
+}
+exit 0
+"""
+(out / "run.tcl").write_text(check)
+subprocess.run(["sta", "-no_init", "-exit", str(out / "run.tcl")], check=True)
+period, slack, clocks = (out / "check.txt").read_text().split()
+paths = (out / "endpoints.rpt").read_text()
+met, failed = paths.count("(MET)"), paths.count("(VIOLATED)")
+print("MET", met, "VIOLATED", failed, "slack (ns)", slack, "reports", out)
+assert float(period) == 2 and abs(float(slack) - timing["worst_setup_slack_ns"]) < 0.000002
+assert 0 < met < 45000 and not failed and float(slack) >= 0 and int(clocks)
+assert timing["estimated_fmax_mhz"] > 500
+PYCODE
+```
+
 ### 单独复核 300 MHz
 
 用原版 `timing.py` 和 `timing.tcl`，在上一步按 2 ns 综合的 `opt` 网表上检查 300 MHz。提交 `b81b5a7` 的最差建立裕量为 +0.854166 ns。此操作会创建临时子目录，用于保存复核报告，原有的 2 ns 报告保留。
@@ -246,6 +299,8 @@ PYCODE
 ```
 
 ### 同时验证三项门槛
+
+同一份 RTL 在课程默认 `opt` 流程下的估算主频为 **540.37 MHz**，六项性能测试的几何平均 IPC 为 **1.11802941**，含 SRAM 总面积为 **28,520.43 µm²**。三项均达标。
 
 以下命令使用本分支提交的单文件 RTL。在同一目录构建仿真器、运行全部六个性能用例并执行课程默认综合。它按每项的整数指令数和周期数重新计算几何平均值。同时显示 300 MHz 的阶段结果。最终检查仍要求 IPC > 1.1、含 SRAM 面积 < 36,000 µm²、主频 > 500 MHz。任一指标未达最终要求、报告缺失或 RTL 哈希不同都会返回非零退出码。
 

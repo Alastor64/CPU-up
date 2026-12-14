@@ -54,7 +54,7 @@
   "measurement_date": "2026-11-24",
   "verilator": "5.020",
   "command": "python3 scripts/testcase.py --kind perf --sim build/sim --max-cycles 100000000 --latency 10",
-  "latest_measurement_key": "course_opt_2026_12_14",
+  "latest_measurement_key": "course_500_2026_12_14",
   "local_optimization_2026_12_10": {
     "baseline_commit": "32831f3c00246ab498acb37cf50a9895cf0abd9f",
     "branch": "codex/ipc-verified-20261210",
@@ -4906,6 +4906,382 @@
         "opensta": "3.1.0"
       },
       "geomean_ipc": 1.1233907826496616
+    }
+  },
+  "course_500_2026_12_14": {
+    "scala": "2.13.12",
+    "chisel": "6.4.0",
+    "firtool": "1.62.0",
+    "verilator": "5.032",
+    "latency": 10,
+    "max_cycles": 100000000,
+    "instructions_source": "Unmodified official testcase metrics.json; includes final MMIO store",
+    "branch": "codex/timing-20261213",
+    "cache": {
+      "icache_total_data_bytes": 4096,
+      "dcache_data_bytes": 4096,
+      "ways": 4,
+      "icache_sets_per_bank": 64,
+      "dcache_sets": 256,
+      "word_bytes": 4,
+      "replacement": "tree PLRU"
+    },
+    "configuration": {
+      "issue_width": 4,
+      "retire_width": 4,
+      "rob_entries": 16,
+      "rs_entries_per_queue": 4,
+      "issuer_entries": 16,
+      "alus": 4,
+      "tag_bits": 6,
+      "pht_entries": 1024,
+      "btb_entries": 32,
+      "divider_iterations": 32
+    },
+    "testcases_tree": "29f980727f7d99a1842a58f34091c7579ba3fe85",
+    "course_framework": "302f0cf3cccdaa5de084a2120e0d950c663e4cf5",
+    "flow_revision": "42623787f43466e8eed004475dda69a9b5411183",
+    "course_files": {
+      "synth.py": "d3fa0a7a6245606c7057ce69e3033f00b3c93377",
+      "synth_report.py": "d83d5941a1c951030c9ef93e3e4599d43b9f0b6c",
+      "timing.tcl": "a68635ecef27abf6ec1eeda87317be47a7ffbbd8",
+      "timing.py": "adebc22989e0f3a6c032c5a61e20ab309ffbad77",
+      "fakeram.py": "510a9f233fc70408969c72c2d7bdb24477c40982"
+    },
+    "abc_constraints": {
+      "driving_cell": "INVx1_ASAP7_75t_R",
+      "output_load_ff": 5.0
+    },
+    "abc_default_script": true,
+    "abc_mapping_steps": [
+      "strash",
+      "&get -n",
+      "&fraig -x",
+      "&put",
+      "scorr",
+      "dc2",
+      "dretime",
+      "retime -o -D 2000",
+      "strash",
+      "&get -n",
+      "&dch -f",
+      "&nf -D 2000",
+      "&put",
+      "buffer",
+      "upsize -D 2000",
+      "dnsize -D 2000",
+      "stime -p"
+    ],
+    "sram_model": {
+      "name": "fakeram-asap7-v1",
+      "upstream": "ABKGroup/FakeRAM2.0",
+      "commit": "49dad15badc28a55363813e105c830c7776fc588",
+      "estimated": true,
+      "area_per_bit_um2": 0.0419904,
+      "clock_to_q_formula_ns": "0.071262 + 0.0000167155 * depth + 0.001243254 * width",
+      "setup_ns": 0.05,
+      "hold_ns": 0.05,
+      "min_period_ns": 0.157
+    },
+    "libraries_sha256": {
+      "asap7sc7p5t_AO_RVT_TT_nldm_211120.lib": "b1ece108c0a2acd8d01c05cee6daee2834425037b1d9aad625d6f1dd640f1940",
+      "asap7sc7p5t_INVBUF_RVT_TT_nldm_220122.lib": "a4ceb32e418e1aac8667e28fbd8e9e46baf520180be4db075598a4d7c681a56e",
+      "asap7sc7p5t_OA_RVT_TT_nldm_211120.lib": "6529c6c72465cd133dfbfb03952327ab2774bb6aa4be866d78fd7bc6c58c9f6f",
+      "asap7sc7p5t_SEQ_RVT_TT_nldm_220123.lib": "57a0b403485b99ebd676942af4673ac086b86c7c75fbdc3e5c0038501dd22ba3",
+      "asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib": "fa92e6ab1481810602811b1eea54bc016a341f11fb5188d7512c026599adf038",
+      "fakeram_asap7_256x22.lib": "22086931755a5333f24ddb99561f145d9f592fff570b1fc6191f7e75f733f307",
+      "fakeram_asap7_256x8.lib": "46e5f88b2429ddb8fbbf4eeba0ad56a87018a353d48bbcc7175dc6abd95ed311",
+      "fakeram_asap7_64x22.lib": "519091d2fcb00b6089e3bd4792c22932e67578addbb74cbf07370610ccc238ca",
+      "fakeram_asap7_64x8.lib": "41b1d4efd0f1fba50808c816c0c3e922e05f36299a0215419595c28387c5e4b1"
+    },
+    "sram_rtl_sha256": "c0a2389d5c3211fbd2fbca22a2e2e86edc38eafa9260407d72a55841274098cc",
+    "measurement_date": "2026-12-14",
+    "geomean_ipc": 1.1180294107921749,
+    "cases": [
+      {
+        "case": "perf_median",
+        "dynamic_instructions": 6961,
+        "cycles": 7267,
+        "ipc": 0.9578918398238613,
+        "passed": true
+      },
+      {
+        "case": "perf_multiply",
+        "dynamic_instructions": 21722,
+        "cycles": 10669,
+        "ipc": 2.0359921267222796,
+        "passed": true
+      },
+      {
+        "case": "perf_qsort",
+        "dynamic_instructions": 139900,
+        "cycles": 146851,
+        "ipc": 0.9526663080265031,
+        "passed": true
+      },
+      {
+        "case": "perf_rsort",
+        "dynamic_instructions": 195719,
+        "cycles": 194480,
+        "ipc": 1.0063708350473057,
+        "passed": true
+      },
+      {
+        "case": "perf_towers",
+        "dynamic_instructions": 5278,
+        "cycles": 6078,
+        "ipc": 0.8683777558407371,
+        "passed": true
+      },
+      {
+        "case": "perf_vvadd",
+        "dynamic_instructions": 4524,
+        "cycles": 3761,
+        "ipc": 1.2028715767083222,
+        "passed": true
+      }
+    ],
+    "scala_area_output_sha256": "a66f3007dcda7bad406793018ea0fa5f211726520b34ee147b2a05882082beb6",
+    "simulator_sha256": "c9ce1c7d35d738d3e1b20888f5ba914e8c1a54a0fdb6a3cc9828fd2f856c5651",
+    "stress_simulator_sha256": "fa4fd9ebdba77cd08ba6fce6f0e1fb9f7142c60f07c24ef5119aa4199dce3c32",
+    "validation": {
+      "correctness_passed": 17,
+      "correctness_failed": 0,
+      "correctness_excluded": [
+        "correctness_pi",
+        "correctness_qsort"
+      ],
+      "correctness_cases": [
+        {
+          "case": "correctness_add_to_100",
+          "cycles": 304,
+          "passed": true
+        },
+        {
+          "case": "correctness_array_test1",
+          "cycles": 503,
+          "passed": true
+        },
+        {
+          "case": "correctness_array_test2",
+          "cycles": 560,
+          "passed": true
+        },
+        {
+          "case": "correctness_basicopt1",
+          "cycles": 468511,
+          "passed": true
+        },
+        {
+          "case": "correctness_bulgarian",
+          "cycles": 158025,
+          "passed": true
+        },
+        {
+          "case": "correctness_expr",
+          "cycles": 597,
+          "passed": true
+        },
+        {
+          "case": "correctness_gcd",
+          "cycles": 500,
+          "passed": true
+        },
+        {
+          "case": "correctness_hanoi",
+          "cycles": 3782,
+          "passed": true
+        },
+        {
+          "case": "correctness_lvalue2",
+          "cycles": 271,
+          "passed": true
+        },
+        {
+          "case": "correctness_magic",
+          "cycles": 329724,
+          "passed": true
+        },
+        {
+          "case": "correctness_manyarguments",
+          "cycles": 267,
+          "passed": true
+        },
+        {
+          "case": "correctness_multiarray",
+          "cycles": 1688,
+          "passed": true
+        },
+        {
+          "case": "correctness_naive",
+          "cycles": 267,
+          "passed": true
+        },
+        {
+          "case": "correctness_queens",
+          "cycles": 232985,
+          "passed": true
+        },
+        {
+          "case": "correctness_statement_test",
+          "cycles": 1109,
+          "passed": true
+        },
+        {
+          "case": "correctness_superloop",
+          "cycles": 387448,
+          "passed": true
+        },
+        {
+          "case": "correctness_tak",
+          "cycles": 925423,
+          "passed": true
+        }
+      ],
+      "regression": {
+        "normal": {
+          "stress": false,
+          "environment": {},
+          "random_seeds": 20,
+          "programs": 21,
+          "checks": 6786
+        },
+        "axi": {
+          "stress": true,
+          "environment": {},
+          "random_seeds": 20,
+          "programs": 21,
+          "checks": 6786
+        },
+        "defer": {
+          "stress": true,
+          "environment": {
+            "AXI_WRITE_DEPTH": 4,
+            "AXI_B_DELAY": 1000,
+            "AXI_WRITE_ON_B": 1
+          },
+          "random_seeds": 20,
+          "programs": 21,
+          "checks": 6786
+        },
+        "single": {
+          "stress": true,
+          "environment": {
+            "AXI_READ_DEPTH": 1
+          },
+          "random_seeds": 0,
+          "programs": 1,
+          "checks": 1766
+        },
+        "mixed": {
+          "stress": true,
+          "environment": {
+            "AXI_READ_DEPTH": 1,
+            "AXI_WRITE_DEPTH": 4,
+            "AXI_B_DELAY": 1000,
+            "AXI_WRITE_ON_B": 1
+          },
+          "random_seeds": 256,
+          "programs": 257,
+          "checks": 66022
+        }
+      },
+      "module_test_reports": {
+        "IssueTests": [
+          "PASS issue: same-group RAW/WAW, wrapped tags, JALR, 240 buffered issue cycles and flush"
+        ],
+        "ModuleTests": [
+          "PASS add/sub/compare: 224 operand pairs",
+          "PASS multiplier: 448 consecutive requests and flush",
+          "PASS divider: 448 quotient/remainder results, backpressure and mid-request flush",
+          "PASS reservation station: younger ready issue, wakeup, and 40 ring wrap rounds"
+        ],
+        "LsuTests": [
+          "PASS LSU: full-slot overlap, forwarded CDB collision, store ordering, CDB handoff, squash/drain"
+        ],
+        "CommitterTests": [
+          "PASS Committer: 4-wide retirement, 40 wrap rounds, CDB holes, store ACK/backpressure, branch ordering/flush, halt and x0"
+        ]
+      },
+      "extra_local_memory_branch": {
+        "mem": {
+          "programs": 12,
+          "checks": 4342
+        },
+        "memstress": {
+          "programs": 24,
+          "checks": 8698
+        }
+      }
+    },
+    "source_commit": "0a8b2d970e77dc16cf9d7ac9451468b816ee3102",
+    "rtl_sha256": "93b29f2e2e05ba39a9c9759dfecdcfa8c09123f30abb43fbfcc99e2b4b50430e",
+    "mapped_netlist_sha256": "870af086f3bcc1997259518d9a0a755ba2b04e0d18d947969032f876954f77ff",
+    "mode": "opt",
+    "area": {
+      "logic_area_um2": 23876.630819990638,
+      "sequential_area_um2": 6514.0524,
+      "combinational_area_um2": 17362.578419990637,
+      "sram_area_um2": 4643.802324000004,
+      "area_um2": 28520.433143990642,
+      "sram_instances": 100
+    },
+    "timing": {
+      "clock_port": "clock",
+      "clock_period_ns": 2.0,
+      "input_delay_ns": 0.2,
+      "output_delay_ns": 0.2,
+      "input_transition_ns": 0.05,
+      "clock_transition_ns": 0.05,
+      "clock_uncertainty_ns": 0.05,
+      "output_load_ff": 5.0,
+      "reset_value": 0,
+      "clock_model": "ideal",
+      "interconnect": "no_parasitics",
+      "frequency_resolution_ns": 0.001,
+      "minimum_period_ns": 1.8505859375,
+      "estimated_fmax_mhz": 540.3693931398417,
+      "worst_setup_slack_ns": 0.14961,
+      "timing_analyzed": true,
+      "constraints_sha256": "dc8314b75f29ef1ae483ece9d2dbbac076a4d0dd50bee6d9273f4a78c601b484",
+      "worst_path": {
+        "startpoint": "_473977_/QN",
+        "endpoint": "_486486_/D",
+        "slack_ns": 0.1496,
+        "arrival_ns": 1.79,
+        "required_ns": 1.94,
+        "signal_startpoint": "cpu.cdbs_1_id[5]",
+        "signal_endpoint": "cpu.committer.headOH[6]"
+      }
+    },
+    "tools": {
+      "yosys": "Yosys 0.63 (git sha1 70a11c6bf, g++ 12.2.1 -fPIC -O3)",
+      "opensta": "3.1.0"
+    },
+    "abc_input_sha256_without_comments": "eb0f5e180b365ba8758e6cc027fd6dad7c06d047626c850fce44ae0ef2990d5c",
+    "direct_check_at_500mhz": {
+      "clock_period_ns": 2.0,
+      "worst_setup_slack_ns": 0.14961,
+      "clock_checks_pass": true,
+      "violations": 0,
+      "met": 24364
+    },
+    "criteria": {
+      "min_exclusive_ipc": 1.1,
+      "max_exclusive_area_um2": 36000,
+      "min_exclusive_frequency_mhz": 500,
+      "ipc_pass": true,
+      "area_pass": true,
+      "frequency_pass": true,
+      "course_opt": true
+    },
+    "met_all_targets": true,
+    "previous_course_opt": {
+      "measurement_key": "course_opt_2026_12_14",
+      "source_commit": "b81b5a705c9438f2bea931e65f2a162d471f1c99",
+      "geomean_ipc": 1.117955831937715,
+      "area_um2": 29014.082783982816,
+      "estimated_fmax_mhz": 403.3083891295786
     }
   }
 }
