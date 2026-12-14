@@ -71,7 +71,7 @@ make perf APPIMAGE= SIM=build/local/sim MAX_CYCLES=100000000 LATENCY=10 \
 
 默认集合由 `testcases/perf_*` 自动发现，包含且仅包含 `perf_median`、`perf_multiply`、`perf_qsort`、`perf_rsort`、`perf_towers` 和 `perf_vvadd`。`config.mk` 不再配置 correctness 程序作为默认 IPC benchmark。
 
-`SIM=` 复用构建好的仿真器。使用 `LATENCY=10`、`MAX_CYCLES=100000000` 时，当前版本六项性能用例的几何平均 IPC 为 **1.12323**。测试集固定在 `29f980727f7d99a1842a58f34091c7579ba3fe85`。逐项结果见[性能记录](../CPU-chisel/PERFORMANCE.md)。
+`SIM=` 复用构建好的仿真器。使用 `LATENCY=10`、`MAX_CYCLES=100000000` 时，当前版本六项性能用例的几何平均 IPC 为 **1.11796**。测试集固定在 `29f980727f7d99a1842a58f34091c7579ba3fe85`。逐项结果见[性能记录](../CPU-chisel/PERFORMANCE.md)。
 
 只运行一个官方性能用例：
 
@@ -154,7 +154,7 @@ for case_dir in testcases/correctness_*; do
 done
 ```
 
-本版 `correctness_tak` 为 802,509 周期。Verilator 5.032 与 chiseltest 6 配合时，模块测试若缺少 `__pch.h.fast` 或 `__pch.h.slow`，可在命令前加 `MAKEFLAGS='VK_PCH_I_FAST= VK_PCH_I_SLOW='`。本轮三个模块测试入口均通过。
+本版 `correctness_tak` 为 925,423 周期。Verilator 5.032 与 chiseltest 6 配合时，模块测试若缺少 `__pch.h.fast` 或 `__pch.h.slow`，可在命令前加 `MAKEFLAGS='VK_PCH_I_FAST= VK_PCH_I_SLOW='`。本轮三个模块测试入口均通过。
 
 ## 3. 整机面积
 
@@ -199,9 +199,23 @@ PYCODE
 
 旧版 `flat-nodch` 和 `flat-nf` 保留用于复查历史数字。二者均未提供 ABC 的 `-constr`，后者还省略了大部分逻辑优化。这些网表的时序不能代表课程预估主频。
 
+### 课程时序检查
+
+课程的完整流程可以直接使用仓库中的 `verilog/filelist.f`。安装 OpenSTA 后运行以下命令。
+
+```bash
+mkdir -p build
+make synth APPIMAGE= YOSYS=yosys ABC=yosys-abc STA=sta \
+  ASAP7_LIB=/opt/asap7/lib FILELIST=verilog/filelist.f \
+  SYNTH_OUT=build/local-synth MODE=opt CLOCK_PERIOD_NS=2.0 \
+  | tee build/local-synth.log
+```
+
+完成后查看 `build/local-synth/opt/report.json` 和 `timing.rpt`。本分支对齐[课程框架 302f0cf](https://github.com/ACMClassCourse-2025/RISC-V-CPU-2026/tree/302f0cf3cccdaa5de084a2120e0d950c663e4cf5) 的综合入口。检查 `abc_constraints.driving_cell` 为 `INVx1_ASAP7_75t_R`，`output_load_ff` 为 5。2 ns 是综合目标。OpenSTA 在 ASAP7 RVT TT 与 FakeRAM 库上，采用 0.05 ns 时钟不确定度、0.05 ns 时钟转换时间、0.2 ns 最大输入输出延迟、5 fF 输出负载。按建立时间、最小脉宽和最小周期检查二分搜索可行周期，精度为 0.001 ns。使用报告的 `timing.estimated_fmax_mhz` 判定是否严格超过 500 MHz，其值为 1000 除以 `timing.minimum_period_ns`。测试记录见 [PERFORMANCE.md](../CPU-chisel/PERFORMANCE.md)。
+
 ### 单独复核 300 MHz
 
-在上一步已按 2 ns 综合的同一份网表上，用原版 `timing.py` 和 `timing.tcl` 检查 300 MHz。诊断网表保留其诊断性质。要核对下方课程默认流程，只需将目录换成 `build/local-synth/opt`。此操作会创建临时子目录，用于保存复核报告，原有的 2 ns 报告保留。
+用原版 `timing.py` 和 `timing.tcl`，在上一步按 2 ns 综合的 `opt` 网表上检查 300 MHz。提交 `b81b5a7` 的最差建立裕量为 +0.854166 ns。此操作会创建临时子目录，用于保存复核报告，原有的 2 ns 报告保留。
 
 ```bash
 python3 - <<'PYCODE'
@@ -210,9 +224,10 @@ import hashlib, json, shutil, sys, tempfile
 sys.path.insert(0, "scripts")
 from timing import analyze
 
-q = Path("build/area/constrained-nodch").resolve()
+q = Path("build/local-synth/opt").resolve()
 report = json.loads((q / "report.json").read_text())
-assert report["timing"]["clock_period_ns"] == 2.0
+assert report["mode"] == "opt" and report["timing"]["clock_period_ns"] == 2.0
+assert report["inputs"][0]["sha256"] == hashlib.sha256(Path("verilog/generated/student_top.sv").read_bytes()).hexdigest()
 assert report["abc_constraints"] == {"driving_cell": "INVx1_ASAP7_75t_R", "output_load_ff": 5.0}
 libs = []
 for lib in report["libraries"]:
@@ -229,20 +244,6 @@ clocks_ok = "VIOLATED" not in (out / "clock_checks.rpt").read_text()
 raise SystemExit(0 if slack is not None and slack >= 0 and clocks_ok else 1)
 PYCODE
 ```
-
-### 课程时序检查
-
-课程的完整流程可以直接使用仓库中的 `verilog/filelist.f`。安装 OpenSTA 后运行以下命令。
-
-```bash
-mkdir -p build
-make synth APPIMAGE= YOSYS=yosys ABC=yosys-abc STA=sta \
-  ASAP7_LIB=/opt/asap7/lib FILELIST=verilog/filelist.f \
-  SYNTH_OUT=build/local-synth MODE=opt CLOCK_PERIOD_NS=2.0 \
-  | tee build/local-synth.log
-```
-
-完成后查看 `build/local-synth/opt/report.json` 和 `timing.rpt`。本分支对齐[课程框架 302f0cf](https://github.com/ACMClassCourse-2025/RISC-V-CPU-2026/tree/302f0cf3cccdaa5de084a2120e0d950c663e4cf5) 的综合入口。检查 `abc_constraints.driving_cell` 为 `INVx1_ASAP7_75t_R`，`output_load_ff` 为 5。2 ns 是综合目标。OpenSTA 在 ASAP7 RVT TT 与 FakeRAM 库上，采用 0.05 ns 时钟不确定度、0.05 ns 时钟转换时间、0.2 ns 最大输入输出延迟、5 fF 输出负载。按建立时间、最小脉宽和最小周期检查二分搜索可行周期，精度为 0.001 ns。使用报告的 `timing.estimated_fmax_mhz` 判定是否严格超过 500 MHz，其值为 1000 除以 `timing.minimum_period_ns`。测试记录见 [PERFORMANCE.md](../CPU-chisel/PERFORMANCE.md)。
 
 ### 同时验证三项门槛
 
