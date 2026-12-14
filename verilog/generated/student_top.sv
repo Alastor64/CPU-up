@@ -21973,6 +21973,7 @@ module LSU (
 	wire [3:0] _stores_live_T_60 = 4'hf - lsuIO_l;
 	wire _stores_T_197 = $signed(lsuIO_robs_15_type_) > 32'sh00000000;
 	wire [15:0] _store_cdb_pending_T_192 = {((((_stores_live_T_60 < _stores_live_T_62) & _stores_T_197) & ~lsuIO_robs_15_ready) & io_cdbs_4_valid) & (io_cdbs_4_id == lsuIO_robs_15_id), ((((_stores_live_T_56 < _stores_live_T_62) & _stores_T_185) & ~lsuIO_robs_14_ready) & io_cdbs_4_valid) & (io_cdbs_4_id == lsuIO_robs_14_id), ((((_stores_live_T_52 < _stores_live_T_62) & _stores_T_173) & ~lsuIO_robs_13_ready) & io_cdbs_4_valid) & (io_cdbs_4_id == lsuIO_robs_13_id), ((((_stores_live_T_48 < _stores_live_T_62) & _stores_T_161) & ~lsuIO_robs_12_ready) & io_cdbs_4_valid) & (io_cdbs_4_id == lsuIO_robs_12_id), ((((_stores_live_T_44 < _stores_live_T_62) & _stores_T_149) & ~lsuIO_robs_11_ready) & io_cdbs_4_valid) & (io_cdbs_4_id == lsuIO_robs_11_id), ((((_stores_live_T_40 < _stores_live_T_62) & _stores_T_137) & ~lsuIO_robs_10_ready) & io_cdbs_4_valid) & (io_cdbs_4_id == lsuIO_robs_10_id), ((((_stores_live_T_36 < _stores_live_T_62) & _stores_T_125) & ~lsuIO_robs_9_ready) & io_cdbs_4_valid) & (io_cdbs_4_id == lsuIO_robs_9_id), ((((_stores_live_T_32 < _stores_live_T_62) & _stores_T_113) & ~lsuIO_robs_8_ready) & io_cdbs_4_valid) & (io_cdbs_4_id == lsuIO_robs_8_id), ((((_stores_live_T_28 < _stores_live_T_62) & _stores_T_101) & ~lsuIO_robs_7_ready) & io_cdbs_4_valid) & (io_cdbs_4_id == lsuIO_robs_7_id), ((((_stores_live_T_24 < _stores_live_T_62) & _stores_T_89) & ~lsuIO_robs_6_ready) & io_cdbs_4_valid) & (io_cdbs_4_id == lsuIO_robs_6_id), ((((_stores_live_T_20 < _stores_live_T_62) & _stores_T_77) & ~lsuIO_robs_5_ready) & io_cdbs_4_valid) & (io_cdbs_4_id == lsuIO_robs_5_id), ((((_stores_live_T_16 < _stores_live_T_62) & _stores_T_65) & ~lsuIO_robs_4_ready) & io_cdbs_4_valid) & (io_cdbs_4_id == lsuIO_robs_4_id), ((((_stores_live_T_12 < _stores_live_T_62) & _stores_T_53) & ~lsuIO_robs_3_ready) & io_cdbs_4_valid) & (io_cdbs_4_id == lsuIO_robs_3_id), ((((_stores_live_T_8 < _stores_live_T_62) & _stores_T_41) & ~lsuIO_robs_2_ready) & io_cdbs_4_valid) & (io_cdbs_4_id == lsuIO_robs_2_id), ((((_stores_live_T_4 < _stores_live_T_62) & _stores_T_29) & ~lsuIO_robs_1_ready) & io_cdbs_4_valid) & (io_cdbs_4_id == lsuIO_robs_1_id), ((((_store_cdb_pending_T_1 < _stores_live_T_62) & _stores_T_17) & ~lsuIO_robs_0_ready) & io_cdbs_4_valid) & (io_cdbs_4_id == lsuIO_robs_0_id)};
+	wire haveData = (((((((((((((((|{lsuIO_store_valid_3, lsuIO_store_valid_2, lsuIO_store_valid_1, lsuIO_store_valid_0} | (((_store_cdb_pending_T_1 < _stores_live_T_62) & lsuIO_robs_0_ready) & _stores_T_17)) | (((_stores_live_T_4 < _stores_live_T_62) & lsuIO_robs_1_ready) & _stores_T_29)) | (((_stores_live_T_8 < _stores_live_T_62) & lsuIO_robs_2_ready) & _stores_T_41)) | (((_stores_live_T_12 < _stores_live_T_62) & lsuIO_robs_3_ready) & _stores_T_53)) | (((_stores_live_T_16 < _stores_live_T_62) & lsuIO_robs_4_ready) & _stores_T_65)) | (((_stores_live_T_20 < _stores_live_T_62) & lsuIO_robs_5_ready) & _stores_T_77)) | (((_stores_live_T_24 < _stores_live_T_62) & lsuIO_robs_6_ready) & _stores_T_89)) | (((_stores_live_T_28 < _stores_live_T_62) & lsuIO_robs_7_ready) & _stores_T_101)) | (((_stores_live_T_32 < _stores_live_T_62) & lsuIO_robs_8_ready) & _stores_T_113)) | (((_stores_live_T_36 < _stores_live_T_62) & lsuIO_robs_9_ready) & _stores_T_125)) | (((_stores_live_T_40 < _stores_live_T_62) & lsuIO_robs_10_ready) & _stores_T_137)) | (((_stores_live_T_44 < _stores_live_T_62) & lsuIO_robs_11_ready) & _stores_T_149)) | (((_stores_live_T_48 < _stores_live_T_62) & lsuIO_robs_12_ready) & _stores_T_161)) | (((_stores_live_T_52 < _stores_live_T_62) & lsuIO_robs_13_ready) & _stores_T_173)) | (((_stores_live_T_56 < _stores_live_T_62) & lsuIO_robs_14_ready) & _stores_T_185)) | (((_stores_live_T_60 < _stores_live_T_62) & lsuIO_robs_15_ready) & _stores_T_197);
 	wire _GEN_30 = ((((_GEN_5[candidate_index * 6+:6] == 6'h14) | (_GEN_5[candidate_index * 6+:6] == 6'h15)) | (_GEN_5[candidate_index * 6+:6] == 6'h16)) | (_GEN_5[candidate_index * 6+:6] == 6'h17)) | (_GEN_5[candidate_index * 6+:6] == 6'h18);
 	wire _GEN_31 = &{load_valid_3, load_valid_2, load_valid_1, load_valid_0} & ~response_fire;
 	assign _GEN_4 = ~((response_present & ~_GEN_30) | (_GEN_31 & _GEN_30));
@@ -21980,14 +21981,14 @@ module LSU (
 	assign _GEN_3 = ~((_GEN_30 & |_store_cdb_pending_T_192) & _GEN_32[5]);
 	wire [1:0] candidate_index_1 = l + 2'h1;
 	wire _GEN_33 = ((((_GEN_5[candidate_index_1 * 6+:6] == 6'h14) | (_GEN_5[candidate_index_1 * 6+:6] == 6'h15)) | (_GEN_5[candidate_index_1 * 6+:6] == 6'h16)) | (_GEN_5[candidate_index_1 * 6+:6] == 6'h17)) | (_GEN_5[candidate_index_1 * 6+:6] == 6'h18);
-	assign _GEN_2 = ~((response_present & ~_GEN_33) | (_GEN_31 & _GEN_33));
+	assign _GEN_2 = ~(_GEN_33 & haveData);
 	wire [5:0] _GEN_34 = io_cdbs_4_id - _GEN_14[candidate_index_1 * 6+:6];
-	assign _GEN_1 = ~((_GEN_33 & |_store_cdb_pending_T_192) & _GEN_34[5]);
+	assign _GEN_1 = ~((((_GEN_33 & |_store_cdb_pending_T_192) & _GEN_34[5]) | (response_present & ~_GEN_33)) | (_GEN_31 & _GEN_33));
 	wire [1:0] candidate_index_2 = l - 2'h2;
 	wire _GEN_35 = ((((_GEN_5[candidate_index_2 * 6+:6] == 6'h14) | (_GEN_5[candidate_index_2 * 6+:6] == 6'h15)) | (_GEN_5[candidate_index_2 * 6+:6] == 6'h16)) | (_GEN_5[candidate_index_2 * 6+:6] == 6'h17)) | (_GEN_5[candidate_index_2 * 6+:6] == 6'h18);
-	assign _GEN_0 = ~((response_present & ~_GEN_35) | (_GEN_31 & _GEN_35));
+	assign _GEN_0 = ~(_GEN_35 & haveData);
 	wire [5:0] _GEN_36 = io_cdbs_4_id - _GEN_14[candidate_index_2 * 6+:6];
-	assign _GEN = ~((_GEN_35 & |_store_cdb_pending_T_192) & _GEN_36[5]);
+	assign _GEN = ~((((_GEN_35 & |_store_cdb_pending_T_192) & _GEN_36[5]) | (response_present & ~_GEN_35)) | (_GEN_31 & _GEN_35));
 	wire [1:0] candidate_index_3 = l - 2'h1;
 	wire [5:0] _GEN_37 = _GEN_5[l * 6+:6];
 	wire [31:0] _GEN_38 = _GEN_9[l * 32+:32];
@@ -21998,49 +21999,48 @@ module LSU (
 	wire [7:0] _bufferedStore_T_9 = _firstAddr_T_4[7:0] - lsuIO_store_addr_1[7:0];
 	wire [7:0] _bufferedStore_T_16 = _firstAddr_T_4[7:0] - lsuIO_store_addr_2[7:0];
 	wire [7:0] _bufferedStore_T_23 = _firstAddr_T_4[7:0] - lsuIO_store_addr_3[7:0];
-	wire [5:0] _pendingStore_T_7 = lsuIO_robs_0_id - _GEN_40;
+	wire [5:0] _stores_T_19 = lsuIO_robs_0_id - _GEN_40;
 	wire [7:0] _pendingStore_T_15 = _firstAddr_T_4[7:0] - lsuIO_robs_0_dest[7:0];
-	wire [5:0] _pendingStore_T_28 = lsuIO_robs_1_id - _GEN_40;
+	wire [5:0] _stores_T_31 = lsuIO_robs_1_id - _GEN_40;
 	wire [7:0] _pendingStore_T_36 = _firstAddr_T_4[7:0] - lsuIO_robs_1_dest[7:0];
-	wire [5:0] _pendingStore_T_49 = lsuIO_robs_2_id - _GEN_40;
+	wire [5:0] _stores_T_43 = lsuIO_robs_2_id - _GEN_40;
 	wire [7:0] _pendingStore_T_57 = _firstAddr_T_4[7:0] - lsuIO_robs_2_dest[7:0];
-	wire [5:0] _pendingStore_T_70 = lsuIO_robs_3_id - _GEN_40;
+	wire [5:0] _stores_T_55 = lsuIO_robs_3_id - _GEN_40;
 	wire [7:0] _pendingStore_T_78 = _firstAddr_T_4[7:0] - lsuIO_robs_3_dest[7:0];
-	wire [5:0] _pendingStore_T_91 = lsuIO_robs_4_id - _GEN_40;
+	wire [5:0] _stores_T_67 = lsuIO_robs_4_id - _GEN_40;
 	wire [7:0] _pendingStore_T_99 = _firstAddr_T_4[7:0] - lsuIO_robs_4_dest[7:0];
-	wire [5:0] _pendingStore_T_112 = lsuIO_robs_5_id - _GEN_40;
+	wire [5:0] _stores_T_79 = lsuIO_robs_5_id - _GEN_40;
 	wire [7:0] _pendingStore_T_120 = _firstAddr_T_4[7:0] - lsuIO_robs_5_dest[7:0];
-	wire [5:0] _pendingStore_T_133 = lsuIO_robs_6_id - _GEN_40;
+	wire [5:0] _stores_T_91 = lsuIO_robs_6_id - _GEN_40;
 	wire [7:0] _pendingStore_T_141 = _firstAddr_T_4[7:0] - lsuIO_robs_6_dest[7:0];
-	wire [5:0] _pendingStore_T_154 = lsuIO_robs_7_id - _GEN_40;
+	wire [5:0] _stores_T_103 = lsuIO_robs_7_id - _GEN_40;
 	wire [7:0] _pendingStore_T_162 = _firstAddr_T_4[7:0] - lsuIO_robs_7_dest[7:0];
-	wire [5:0] _pendingStore_T_175 = lsuIO_robs_8_id - _GEN_40;
+	wire [5:0] _stores_T_115 = lsuIO_robs_8_id - _GEN_40;
 	wire [7:0] _pendingStore_T_183 = _firstAddr_T_4[7:0] - lsuIO_robs_8_dest[7:0];
-	wire [5:0] _pendingStore_T_196 = lsuIO_robs_9_id - _GEN_40;
+	wire [5:0] _stores_T_127 = lsuIO_robs_9_id - _GEN_40;
 	wire [7:0] _pendingStore_T_204 = _firstAddr_T_4[7:0] - lsuIO_robs_9_dest[7:0];
-	wire [5:0] _pendingStore_T_217 = lsuIO_robs_10_id - _GEN_40;
+	wire [5:0] _stores_T_139 = lsuIO_robs_10_id - _GEN_40;
 	wire [7:0] _pendingStore_T_225 = _firstAddr_T_4[7:0] - lsuIO_robs_10_dest[7:0];
-	wire [5:0] _pendingStore_T_238 = lsuIO_robs_11_id - _GEN_40;
+	wire [5:0] _stores_T_151 = lsuIO_robs_11_id - _GEN_40;
 	wire [7:0] _pendingStore_T_246 = _firstAddr_T_4[7:0] - lsuIO_robs_11_dest[7:0];
-	wire [5:0] _pendingStore_T_259 = lsuIO_robs_12_id - _GEN_40;
+	wire [5:0] _stores_T_163 = lsuIO_robs_12_id - _GEN_40;
 	wire [7:0] _pendingStore_T_267 = _firstAddr_T_4[7:0] - lsuIO_robs_12_dest[7:0];
-	wire [5:0] _pendingStore_T_280 = lsuIO_robs_13_id - _GEN_40;
+	wire [5:0] _stores_T_175 = lsuIO_robs_13_id - _GEN_40;
 	wire [7:0] _pendingStore_T_288 = _firstAddr_T_4[7:0] - lsuIO_robs_13_dest[7:0];
-	wire [5:0] _pendingStore_T_301 = lsuIO_robs_14_id - _GEN_40;
+	wire [5:0] _stores_T_187 = lsuIO_robs_14_id - _GEN_40;
 	wire [7:0] _pendingStore_T_309 = _firstAddr_T_4[7:0] - lsuIO_robs_14_dest[7:0];
-	wire [5:0] _pendingStore_T_322 = lsuIO_robs_15_id - _GEN_40;
+	wire [5:0] _stores_T_199 = lsuIO_robs_15_id - _GEN_40;
 	wire [7:0] _pendingStore_T_330 = _firstAddr_T_4[7:0] - lsuIO_robs_15_dest[7:0];
 	wire [2:0] _unused_T_1 = ~{load_valid_2, load_valid_1, load_valid_0};
 	wire [1:0] unused = (_unused_T_1[0] ? 2'h0 : (_unused_T_1[1] ? 2'h1 : {1'h1, ~_unused_T_1[2]}));
-	wire early = (((((((~io_squash_valid & (l != r)) & (((((_GEN_37 == 6'h14) | (_GEN_37 == 6'h15)) | (_GEN_37 == 6'h16)) | (_GEN_37 == 6'h17)) | (_GEN_37 == 6'h18))) & (&_GEN_7[l * 7+:7])) & (&_GEN_39[l * 7+:7])) & ({load_valid_3, load_valid_2, load_valid_1, load_valid_0} != 4'hf)) & ({request_slots_3, request_slots_2, request_slots_1, request_slots_0} == 4'h0)) & ~((((lsuIO_store_valid_0 & (_bufferedStore_T_2[7:2] == 6'h00)) | (lsuIO_store_valid_1 & (_bufferedStore_T_9[7:2] == 6'h00))) | (lsuIO_store_valid_2 & (_bufferedStore_T_16[7:2] == 6'h00))) | (lsuIO_store_valid_3 & (_bufferedStore_T_23[7:2] == 6'h00)))) & ~(((((((((((((((((((_store_cdb_pending_T_1 < _stores_live_T_62) & _stores_T_17) & _pendingStore_T_7[5]) & (~lsuIO_robs_0_ready | (_pendingStore_T_15[7:2] == 6'h00))) | ((((_stores_live_T_4 < _stores_live_T_62) & _stores_T_29) & _pendingStore_T_28[5]) & (~lsuIO_robs_1_ready | (_pendingStore_T_36[7:2] == 6'h00)))) | ((((_stores_live_T_8 < _stores_live_T_62) & _stores_T_41) & _pendingStore_T_49[5]) & (~lsuIO_robs_2_ready | (_pendingStore_T_57[7:2] == 6'h00)))) | ((((_stores_live_T_12 < _stores_live_T_62) & _stores_T_53) & _pendingStore_T_70[5]) & (~lsuIO_robs_3_ready | (_pendingStore_T_78[7:2] == 6'h00)))) | ((((_stores_live_T_16 < _stores_live_T_62) & _stores_T_65) & _pendingStore_T_91[5]) & (~lsuIO_robs_4_ready | (_pendingStore_T_99[7:2] == 6'h00)))) | ((((_stores_live_T_20 < _stores_live_T_62) & _stores_T_77) & _pendingStore_T_112[5]) & (~lsuIO_robs_5_ready | (_pendingStore_T_120[7:2] == 6'h00)))) | ((((_stores_live_T_24 < _stores_live_T_62) & _stores_T_89) & _pendingStore_T_133[5]) & (~lsuIO_robs_6_ready | (_pendingStore_T_141[7:2] == 6'h00)))) | ((((_stores_live_T_28 < _stores_live_T_62) & _stores_T_101) & _pendingStore_T_154[5]) & (~lsuIO_robs_7_ready | (_pendingStore_T_162[7:2] == 6'h00)))) | ((((_stores_live_T_32 < _stores_live_T_62) & _stores_T_113) & _pendingStore_T_175[5]) & (~lsuIO_robs_8_ready | (_pendingStore_T_183[7:2] == 6'h00)))) | ((((_stores_live_T_36 < _stores_live_T_62) & _stores_T_125) & _pendingStore_T_196[5]) & (~lsuIO_robs_9_ready | (_pendingStore_T_204[7:2] == 6'h00)))) | ((((_stores_live_T_40 < _stores_live_T_62) & _stores_T_137) & _pendingStore_T_217[5]) & (~lsuIO_robs_10_ready | (_pendingStore_T_225[7:2] == 6'h00)))) | ((((_stores_live_T_44 < _stores_live_T_62) & _stores_T_149) & _pendingStore_T_238[5]) & (~lsuIO_robs_11_ready | (_pendingStore_T_246[7:2] == 6'h00)))) | ((((_stores_live_T_48 < _stores_live_T_62) & _stores_T_161) & _pendingStore_T_259[5]) & (~lsuIO_robs_12_ready | (_pendingStore_T_267[7:2] == 6'h00)))) | ((((_stores_live_T_52 < _stores_live_T_62) & _stores_T_173) & _pendingStore_T_280[5]) & (~lsuIO_robs_13_ready | (_pendingStore_T_288[7:2] == 6'h00)))) | ((((_stores_live_T_56 < _stores_live_T_62) & _stores_T_185) & _pendingStore_T_301[5]) & (~lsuIO_robs_14_ready | (_pendingStore_T_309[7:2] == 6'h00)))) | ((((_stores_live_T_60 < _stores_live_T_62) & _stores_T_197) & _pendingStore_T_322[5]) & (~lsuIO_robs_15_ready | (_pendingStore_T_330[7:2] == 6'h00))));
+	wire early = (((((((~io_squash_valid & (l != r)) & (((((_GEN_37 == 6'h14) | (_GEN_37 == 6'h15)) | (_GEN_37 == 6'h16)) | (_GEN_37 == 6'h17)) | (_GEN_37 == 6'h18))) & (&_GEN_7[l * 7+:7])) & (&_GEN_39[l * 7+:7])) & ({load_valid_3, load_valid_2, load_valid_1, load_valid_0} != 4'hf)) & ({request_slots_3, request_slots_2, request_slots_1, request_slots_0} == 4'h0)) & ~((((lsuIO_store_valid_0 & (_bufferedStore_T_2[7:2] == 6'h00)) | (lsuIO_store_valid_1 & (_bufferedStore_T_9[7:2] == 6'h00))) | (lsuIO_store_valid_2 & (_bufferedStore_T_16[7:2] == 6'h00))) | (lsuIO_store_valid_3 & (_bufferedStore_T_23[7:2] == 6'h00)))) & ~(((((((((((((((((((_store_cdb_pending_T_1 < _stores_live_T_62) & _stores_T_17) & _stores_T_19[5]) & (~lsuIO_robs_0_ready | (_pendingStore_T_15[7:2] == 6'h00))) | ((((_stores_live_T_4 < _stores_live_T_62) & _stores_T_29) & _stores_T_31[5]) & (~lsuIO_robs_1_ready | (_pendingStore_T_36[7:2] == 6'h00)))) | ((((_stores_live_T_8 < _stores_live_T_62) & _stores_T_41) & _stores_T_43[5]) & (~lsuIO_robs_2_ready | (_pendingStore_T_57[7:2] == 6'h00)))) | ((((_stores_live_T_12 < _stores_live_T_62) & _stores_T_53) & _stores_T_55[5]) & (~lsuIO_robs_3_ready | (_pendingStore_T_78[7:2] == 6'h00)))) | ((((_stores_live_T_16 < _stores_live_T_62) & _stores_T_65) & _stores_T_67[5]) & (~lsuIO_robs_4_ready | (_pendingStore_T_99[7:2] == 6'h00)))) | ((((_stores_live_T_20 < _stores_live_T_62) & _stores_T_77) & _stores_T_79[5]) & (~lsuIO_robs_5_ready | (_pendingStore_T_120[7:2] == 6'h00)))) | ((((_stores_live_T_24 < _stores_live_T_62) & _stores_T_89) & _stores_T_91[5]) & (~lsuIO_robs_6_ready | (_pendingStore_T_141[7:2] == 6'h00)))) | ((((_stores_live_T_28 < _stores_live_T_62) & _stores_T_101) & _stores_T_103[5]) & (~lsuIO_robs_7_ready | (_pendingStore_T_162[7:2] == 6'h00)))) | ((((_stores_live_T_32 < _stores_live_T_62) & _stores_T_113) & _stores_T_115[5]) & (~lsuIO_robs_8_ready | (_pendingStore_T_183[7:2] == 6'h00)))) | ((((_stores_live_T_36 < _stores_live_T_62) & _stores_T_125) & _stores_T_127[5]) & (~lsuIO_robs_9_ready | (_pendingStore_T_204[7:2] == 6'h00)))) | ((((_stores_live_T_40 < _stores_live_T_62) & _stores_T_137) & _stores_T_139[5]) & (~lsuIO_robs_10_ready | (_pendingStore_T_225[7:2] == 6'h00)))) | ((((_stores_live_T_44 < _stores_live_T_62) & _stores_T_149) & _stores_T_151[5]) & (~lsuIO_robs_11_ready | (_pendingStore_T_246[7:2] == 6'h00)))) | ((((_stores_live_T_48 < _stores_live_T_62) & _stores_T_161) & _stores_T_163[5]) & (~lsuIO_robs_12_ready | (_pendingStore_T_267[7:2] == 6'h00)))) | ((((_stores_live_T_52 < _stores_live_T_62) & _stores_T_173) & _stores_T_175[5]) & (~lsuIO_robs_13_ready | (_pendingStore_T_288[7:2] == 6'h00)))) | ((((_stores_live_T_56 < _stores_live_T_62) & _stores_T_185) & _stores_T_187[5]) & (~lsuIO_robs_14_ready | (_pendingStore_T_309[7:2] == 6'h00)))) | ((((_stores_live_T_60 < _stores_live_T_62) & _stores_T_197) & _stores_T_199[5]) & (~lsuIO_robs_15_ready | (_pendingStore_T_330[7:2] == 6'h00))));
 	wire [1:0] L_index = l + selected_offset;
 	wire [31:0] len = (start_process ? {29'h00000000, (temp_rs_type_ == 6'h18 ? 3'h4 : {1'h0, ((temp_rs_type_ == 6'h16) | (temp_rs_type_ == 6'h17) ? 2'h2 : {1'h0, (temp_rs_type_ == 6'h14) | (temp_rs_type_ == 6'h15)})})} : 32'h00000000);
-	wire [127:0] _GEN_41 = {rss_3_v1 + {{20 {rss_3_v2[11]}}, rss_3_v2[11:0]}, rss_2_v1 + {{20 {rss_2_v2[11]}}, rss_2_v2[11:0]}, rss_1_v1 + {{20 {rss_1_v2[11]}}, rss_1_v2[11:0]}, rss_0_v1 + {{20 {rss_0_v2[11]}}, rss_0_v2[11:0]}};
-	wire [28:0] _prevPage_T = _GEN_41[(L_index * 32) + 31-:29] - 29'h00000001;
-	wire [28:0] _nextPage_T = _GEN_41[(L_index * 32) + 31-:29] + 29'h00000001;
-	wire [3:0] _GEN_42 = {1'h0, _GEN_41[(L_index * 32) + 2-:3]};
-	wire [3:0] bytes_delta = _GEN_42 - {1'h0, lsuIO_store_addr_0[2:0]};
-	wire _bytes_hit_T_21 = lsuIO_store_valid_0 & (bytes_delta[2] ? (bytes_delta[3] ? lsuIO_store_addr_0[31:3] == _GEN_41[(L_index * 32) + 31-:29] : lsuIO_store_addr_0[31:3] == _nextPage_T) : (bytes_delta[3] ? lsuIO_store_addr_0[31:3] == _prevPage_T : lsuIO_store_addr_0[31:3] == _GEN_41[(L_index * 32) + 31-:29]));
+	wire [28:0] _prevPage_T = _firstAddr_T_4[31:3] - 29'h00000001;
+	wire [28:0] _nextPage_T = _firstAddr_T_4[31:3] + 29'h00000001;
+	wire [3:0] _GEN_41 = {1'h0, _firstAddr_T_4[2:0]};
+	wire [3:0] bytes_delta = _GEN_41 - {1'h0, lsuIO_store_addr_0[2:0]};
+	wire _bytes_hit_T_21 = lsuIO_store_valid_0 & (bytes_delta[2] ? (bytes_delta[3] ? lsuIO_store_addr_0[31:3] == _firstAddr_T_4[31:3] : lsuIO_store_addr_0[31:3] == _nextPage_T) : (bytes_delta[3] ? lsuIO_store_addr_0[31:3] == _prevPage_T : lsuIO_store_addr_0[31:3] == _firstAddr_T_4[31:3]));
 	wire [3:0] _bytes_hit_T_5 = lsuIO_store_mask_0 >> bytes_delta[1:0];
 	wire [2:0] _bytes_index_T_3 = bytes_delta[2:0] + 3'h1;
 	wire [3:0] _bytes_hit_T_12 = lsuIO_store_mask_0 >> _bytes_index_T_3[1:0];
@@ -22048,9 +22048,9 @@ module LSU (
 	wire [3:0] _bytes_hit_T_19 = lsuIO_store_mask_0 >> _bytes_index_T_5[1:0];
 	wire [2:0] _bytes_index_T_7 = bytes_delta[2:0] + 3'h3;
 	wire [3:0] _bytes_hit_T_26 = lsuIO_store_mask_0 >> _bytes_index_T_7[1:0];
-	wire [31:0] _GEN_43 = {lsuIO_store_value_0[31:24], lsuIO_store_value_0[23:16], lsuIO_store_value_0[15:8], lsuIO_store_value_0[7:0]};
-	wire [3:0] bytes_delta_1 = _GEN_42 - {1'h0, lsuIO_store_addr_1[2:0]};
-	wire _bytes_hit_T_49 = lsuIO_store_valid_1 & (bytes_delta_1[2] ? (bytes_delta_1[3] ? lsuIO_store_addr_1[31:3] == _GEN_41[(L_index * 32) + 31-:29] : lsuIO_store_addr_1[31:3] == _nextPage_T) : (bytes_delta_1[3] ? lsuIO_store_addr_1[31:3] == _prevPage_T : lsuIO_store_addr_1[31:3] == _GEN_41[(L_index * 32) + 31-:29]));
+	wire [31:0] _GEN_42 = {lsuIO_store_value_0[31:24], lsuIO_store_value_0[23:16], lsuIO_store_value_0[15:8], lsuIO_store_value_0[7:0]};
+	wire [3:0] bytes_delta_1 = _GEN_41 - {1'h0, lsuIO_store_addr_1[2:0]};
+	wire _bytes_hit_T_49 = lsuIO_store_valid_1 & (bytes_delta_1[2] ? (bytes_delta_1[3] ? lsuIO_store_addr_1[31:3] == _firstAddr_T_4[31:3] : lsuIO_store_addr_1[31:3] == _nextPage_T) : (bytes_delta_1[3] ? lsuIO_store_addr_1[31:3] == _prevPage_T : lsuIO_store_addr_1[31:3] == _firstAddr_T_4[31:3]));
 	wire [3:0] _bytes_hit_T_33 = lsuIO_store_mask_1 >> bytes_delta_1[1:0];
 	wire [2:0] _bytes_index_T_11 = bytes_delta_1[2:0] + 3'h1;
 	wire [3:0] _bytes_hit_T_40 = lsuIO_store_mask_1 >> _bytes_index_T_11[1:0];
@@ -22058,9 +22058,9 @@ module LSU (
 	wire [3:0] _bytes_hit_T_47 = lsuIO_store_mask_1 >> _bytes_index_T_13[1:0];
 	wire [2:0] _bytes_index_T_15 = bytes_delta_1[2:0] + 3'h3;
 	wire [3:0] _bytes_hit_T_54 = lsuIO_store_mask_1 >> _bytes_index_T_15[1:0];
-	wire [31:0] _GEN_44 = {lsuIO_store_value_1[31:24], lsuIO_store_value_1[23:16], lsuIO_store_value_1[15:8], lsuIO_store_value_1[7:0]};
-	wire [3:0] bytes_delta_2 = _GEN_42 - {1'h0, lsuIO_store_addr_2[2:0]};
-	wire _bytes_hit_T_77 = lsuIO_store_valid_2 & (bytes_delta_2[2] ? (bytes_delta_2[3] ? lsuIO_store_addr_2[31:3] == _GEN_41[(L_index * 32) + 31-:29] : lsuIO_store_addr_2[31:3] == _nextPage_T) : (bytes_delta_2[3] ? lsuIO_store_addr_2[31:3] == _prevPage_T : lsuIO_store_addr_2[31:3] == _GEN_41[(L_index * 32) + 31-:29]));
+	wire [31:0] _GEN_43 = {lsuIO_store_value_1[31:24], lsuIO_store_value_1[23:16], lsuIO_store_value_1[15:8], lsuIO_store_value_1[7:0]};
+	wire [3:0] bytes_delta_2 = _GEN_41 - {1'h0, lsuIO_store_addr_2[2:0]};
+	wire _bytes_hit_T_77 = lsuIO_store_valid_2 & (bytes_delta_2[2] ? (bytes_delta_2[3] ? lsuIO_store_addr_2[31:3] == _firstAddr_T_4[31:3] : lsuIO_store_addr_2[31:3] == _nextPage_T) : (bytes_delta_2[3] ? lsuIO_store_addr_2[31:3] == _prevPage_T : lsuIO_store_addr_2[31:3] == _firstAddr_T_4[31:3]));
 	wire [3:0] _bytes_hit_T_61 = lsuIO_store_mask_2 >> bytes_delta_2[1:0];
 	wire [2:0] _bytes_index_T_19 = bytes_delta_2[2:0] + 3'h1;
 	wire [3:0] _bytes_hit_T_68 = lsuIO_store_mask_2 >> _bytes_index_T_19[1:0];
@@ -22068,9 +22068,9 @@ module LSU (
 	wire [3:0] _bytes_hit_T_75 = lsuIO_store_mask_2 >> _bytes_index_T_21[1:0];
 	wire [2:0] _bytes_index_T_23 = bytes_delta_2[2:0] + 3'h3;
 	wire [3:0] _bytes_hit_T_82 = lsuIO_store_mask_2 >> _bytes_index_T_23[1:0];
-	wire [31:0] _GEN_45 = {lsuIO_store_value_2[31:24], lsuIO_store_value_2[23:16], lsuIO_store_value_2[15:8], lsuIO_store_value_2[7:0]};
-	wire [3:0] bytes_delta_3 = _GEN_42 - {1'h0, lsuIO_store_addr_3[2:0]};
-	wire _bytes_hit_T_105 = lsuIO_store_valid_3 & (bytes_delta_3[2] ? (bytes_delta_3[3] ? lsuIO_store_addr_3[31:3] == _GEN_41[(L_index * 32) + 31-:29] : lsuIO_store_addr_3[31:3] == _nextPage_T) : (bytes_delta_3[3] ? lsuIO_store_addr_3[31:3] == _prevPage_T : lsuIO_store_addr_3[31:3] == _GEN_41[(L_index * 32) + 31-:29]));
+	wire [31:0] _GEN_44 = {lsuIO_store_value_2[31:24], lsuIO_store_value_2[23:16], lsuIO_store_value_2[15:8], lsuIO_store_value_2[7:0]};
+	wire [3:0] bytes_delta_3 = _GEN_41 - {1'h0, lsuIO_store_addr_3[2:0]};
+	wire _bytes_hit_T_105 = lsuIO_store_valid_3 & (bytes_delta_3[2] ? (bytes_delta_3[3] ? lsuIO_store_addr_3[31:3] == _firstAddr_T_4[31:3] : lsuIO_store_addr_3[31:3] == _nextPage_T) : (bytes_delta_3[3] ? lsuIO_store_addr_3[31:3] == _prevPage_T : lsuIO_store_addr_3[31:3] == _firstAddr_T_4[31:3]));
 	wire [3:0] _bytes_hit_T_89 = lsuIO_store_mask_3 >> bytes_delta_3[1:0];
 	wire [2:0] _bytes_index_T_27 = bytes_delta_3[2:0] + 3'h1;
 	wire [3:0] _bytes_hit_T_96 = lsuIO_store_mask_3 >> _bytes_index_T_27[1:0];
@@ -22078,11 +22078,10 @@ module LSU (
 	wire [3:0] _bytes_hit_T_103 = lsuIO_store_mask_3 >> _bytes_index_T_29[1:0];
 	wire [2:0] _bytes_index_T_31 = bytes_delta_3[2:0] + 3'h3;
 	wire [3:0] _bytes_hit_T_110 = lsuIO_store_mask_3 >> _bytes_index_T_31[1:0];
-	wire [31:0] _GEN_46 = {lsuIO_store_value_3[31:24], lsuIO_store_value_3[23:16], lsuIO_store_value_3[15:8], lsuIO_store_value_3[7:0]};
+	wire [31:0] _GEN_45 = {lsuIO_store_value_3[31:24], lsuIO_store_value_3[23:16], lsuIO_store_value_3[15:8], lsuIO_store_value_3[7:0]};
 	wire [3:0] stores_mask = (lsuIO_robs_0_type_ == 32'h00000001 ? 4'h1 : (lsuIO_robs_0_type_ == 32'h00000002 ? 4'h3 : 4'hf));
-	wire [5:0] _stores_T_19 = lsuIO_robs_0_id - temp_rs_id;
-	wire [3:0] stores_delta = _GEN_42 - {1'h0, lsuIO_robs_0_dest[2:0]};
-	wire _stores_hit_T_21 = ((((_store_cdb_pending_T_1 < _stores_live_T_62) & lsuIO_robs_0_ready) & _stores_T_17) & _stores_T_19[5]) & (stores_delta[2] ? (stores_delta[3] ? lsuIO_robs_0_dest[31:3] == _GEN_41[(L_index * 32) + 31-:29] : lsuIO_robs_0_dest[31:3] == _nextPage_T) : (stores_delta[3] ? lsuIO_robs_0_dest[31:3] == _prevPage_T : lsuIO_robs_0_dest[31:3] == _GEN_41[(L_index * 32) + 31-:29]));
+	wire [3:0] stores_delta = _GEN_41 - {1'h0, lsuIO_robs_0_dest[2:0]};
+	wire _stores_hit_T_21 = ((((_store_cdb_pending_T_1 < _stores_live_T_62) & lsuIO_robs_0_ready) & _stores_T_17) & _stores_T_19[5]) & (stores_delta[2] ? (stores_delta[3] ? lsuIO_robs_0_dest[31:3] == _firstAddr_T_4[31:3] : lsuIO_robs_0_dest[31:3] == _nextPage_T) : (stores_delta[3] ? lsuIO_robs_0_dest[31:3] == _prevPage_T : lsuIO_robs_0_dest[31:3] == _firstAddr_T_4[31:3]));
 	wire [3:0] _stores_hit_T_5 = stores_mask >> stores_delta[1:0];
 	wire stores_0_0_1 = (_stores_hit_T_21 & ~stores_delta[2]) & _stores_hit_T_5[0];
 	wire [2:0] _stores_index_T_3 = stores_delta[2:0] + 3'h1;
@@ -22095,9 +22094,8 @@ module LSU (
 	wire [3:0] _stores_hit_T_26 = stores_mask >> _stores_index_T_7[1:0];
 	wire stores_0_3_1 = (_stores_hit_T_21 & ~_stores_index_T_7[2]) & _stores_hit_T_26[0];
 	wire [3:0] stores_mask_1 = (lsuIO_robs_1_type_ == 32'h00000001 ? 4'h1 : (lsuIO_robs_1_type_ == 32'h00000002 ? 4'h3 : 4'hf));
-	wire [5:0] _stores_T_31 = lsuIO_robs_1_id - temp_rs_id;
-	wire [3:0] stores_delta_1 = _GEN_42 - {1'h0, lsuIO_robs_1_dest[2:0]};
-	wire _stores_hit_T_49 = ((((_stores_live_T_4 < _stores_live_T_62) & lsuIO_robs_1_ready) & _stores_T_29) & _stores_T_31[5]) & (stores_delta_1[2] ? (stores_delta_1[3] ? lsuIO_robs_1_dest[31:3] == _GEN_41[(L_index * 32) + 31-:29] : lsuIO_robs_1_dest[31:3] == _nextPage_T) : (stores_delta_1[3] ? lsuIO_robs_1_dest[31:3] == _prevPage_T : lsuIO_robs_1_dest[31:3] == _GEN_41[(L_index * 32) + 31-:29]));
+	wire [3:0] stores_delta_1 = _GEN_41 - {1'h0, lsuIO_robs_1_dest[2:0]};
+	wire _stores_hit_T_49 = ((((_stores_live_T_4 < _stores_live_T_62) & lsuIO_robs_1_ready) & _stores_T_29) & _stores_T_31[5]) & (stores_delta_1[2] ? (stores_delta_1[3] ? lsuIO_robs_1_dest[31:3] == _firstAddr_T_4[31:3] : lsuIO_robs_1_dest[31:3] == _nextPage_T) : (stores_delta_1[3] ? lsuIO_robs_1_dest[31:3] == _prevPage_T : lsuIO_robs_1_dest[31:3] == _firstAddr_T_4[31:3]));
 	wire [3:0] _stores_hit_T_33 = stores_mask_1 >> stores_delta_1[1:0];
 	wire stores_1_0_1 = (_stores_hit_T_49 & ~stores_delta_1[2]) & _stores_hit_T_33[0];
 	wire [2:0] _stores_index_T_11 = stores_delta_1[2:0] + 3'h1;
@@ -22110,9 +22108,8 @@ module LSU (
 	wire [3:0] _stores_hit_T_54 = stores_mask_1 >> _stores_index_T_15[1:0];
 	wire stores_1_3_1 = (_stores_hit_T_49 & ~_stores_index_T_15[2]) & _stores_hit_T_54[0];
 	wire [3:0] stores_mask_2 = (lsuIO_robs_2_type_ == 32'h00000001 ? 4'h1 : (lsuIO_robs_2_type_ == 32'h00000002 ? 4'h3 : 4'hf));
-	wire [5:0] _stores_T_43 = lsuIO_robs_2_id - temp_rs_id;
-	wire [3:0] stores_delta_2 = _GEN_42 - {1'h0, lsuIO_robs_2_dest[2:0]};
-	wire _stores_hit_T_77 = ((((_stores_live_T_8 < _stores_live_T_62) & lsuIO_robs_2_ready) & _stores_T_41) & _stores_T_43[5]) & (stores_delta_2[2] ? (stores_delta_2[3] ? lsuIO_robs_2_dest[31:3] == _GEN_41[(L_index * 32) + 31-:29] : lsuIO_robs_2_dest[31:3] == _nextPage_T) : (stores_delta_2[3] ? lsuIO_robs_2_dest[31:3] == _prevPage_T : lsuIO_robs_2_dest[31:3] == _GEN_41[(L_index * 32) + 31-:29]));
+	wire [3:0] stores_delta_2 = _GEN_41 - {1'h0, lsuIO_robs_2_dest[2:0]};
+	wire _stores_hit_T_77 = ((((_stores_live_T_8 < _stores_live_T_62) & lsuIO_robs_2_ready) & _stores_T_41) & _stores_T_43[5]) & (stores_delta_2[2] ? (stores_delta_2[3] ? lsuIO_robs_2_dest[31:3] == _firstAddr_T_4[31:3] : lsuIO_robs_2_dest[31:3] == _nextPage_T) : (stores_delta_2[3] ? lsuIO_robs_2_dest[31:3] == _prevPage_T : lsuIO_robs_2_dest[31:3] == _firstAddr_T_4[31:3]));
 	wire [3:0] _stores_hit_T_61 = stores_mask_2 >> stores_delta_2[1:0];
 	wire stores_2_0_1 = (_stores_hit_T_77 & ~stores_delta_2[2]) & _stores_hit_T_61[0];
 	wire [2:0] _stores_index_T_19 = stores_delta_2[2:0] + 3'h1;
@@ -22125,9 +22122,8 @@ module LSU (
 	wire [3:0] _stores_hit_T_82 = stores_mask_2 >> _stores_index_T_23[1:0];
 	wire stores_2_3_1 = (_stores_hit_T_77 & ~_stores_index_T_23[2]) & _stores_hit_T_82[0];
 	wire [3:0] stores_mask_3 = (lsuIO_robs_3_type_ == 32'h00000001 ? 4'h1 : (lsuIO_robs_3_type_ == 32'h00000002 ? 4'h3 : 4'hf));
-	wire [5:0] _stores_T_55 = lsuIO_robs_3_id - temp_rs_id;
-	wire [3:0] stores_delta_3 = _GEN_42 - {1'h0, lsuIO_robs_3_dest[2:0]};
-	wire _stores_hit_T_105 = ((((_stores_live_T_12 < _stores_live_T_62) & lsuIO_robs_3_ready) & _stores_T_53) & _stores_T_55[5]) & (stores_delta_3[2] ? (stores_delta_3[3] ? lsuIO_robs_3_dest[31:3] == _GEN_41[(L_index * 32) + 31-:29] : lsuIO_robs_3_dest[31:3] == _nextPage_T) : (stores_delta_3[3] ? lsuIO_robs_3_dest[31:3] == _prevPage_T : lsuIO_robs_3_dest[31:3] == _GEN_41[(L_index * 32) + 31-:29]));
+	wire [3:0] stores_delta_3 = _GEN_41 - {1'h0, lsuIO_robs_3_dest[2:0]};
+	wire _stores_hit_T_105 = ((((_stores_live_T_12 < _stores_live_T_62) & lsuIO_robs_3_ready) & _stores_T_53) & _stores_T_55[5]) & (stores_delta_3[2] ? (stores_delta_3[3] ? lsuIO_robs_3_dest[31:3] == _firstAddr_T_4[31:3] : lsuIO_robs_3_dest[31:3] == _nextPage_T) : (stores_delta_3[3] ? lsuIO_robs_3_dest[31:3] == _prevPage_T : lsuIO_robs_3_dest[31:3] == _firstAddr_T_4[31:3]));
 	wire [3:0] _stores_hit_T_89 = stores_mask_3 >> stores_delta_3[1:0];
 	wire stores_3_0_1 = (_stores_hit_T_105 & ~stores_delta_3[2]) & _stores_hit_T_89[0];
 	wire [2:0] _stores_index_T_27 = stores_delta_3[2:0] + 3'h1;
@@ -22140,9 +22136,8 @@ module LSU (
 	wire [3:0] _stores_hit_T_110 = stores_mask_3 >> _stores_index_T_31[1:0];
 	wire stores_3_3_1 = (_stores_hit_T_105 & ~_stores_index_T_31[2]) & _stores_hit_T_110[0];
 	wire [3:0] stores_mask_4 = (lsuIO_robs_4_type_ == 32'h00000001 ? 4'h1 : (lsuIO_robs_4_type_ == 32'h00000002 ? 4'h3 : 4'hf));
-	wire [5:0] _stores_T_67 = lsuIO_robs_4_id - temp_rs_id;
-	wire [3:0] stores_delta_4 = _GEN_42 - {1'h0, lsuIO_robs_4_dest[2:0]};
-	wire _stores_hit_T_133 = ((((_stores_live_T_16 < _stores_live_T_62) & lsuIO_robs_4_ready) & _stores_T_65) & _stores_T_67[5]) & (stores_delta_4[2] ? (stores_delta_4[3] ? lsuIO_robs_4_dest[31:3] == _GEN_41[(L_index * 32) + 31-:29] : lsuIO_robs_4_dest[31:3] == _nextPage_T) : (stores_delta_4[3] ? lsuIO_robs_4_dest[31:3] == _prevPage_T : lsuIO_robs_4_dest[31:3] == _GEN_41[(L_index * 32) + 31-:29]));
+	wire [3:0] stores_delta_4 = _GEN_41 - {1'h0, lsuIO_robs_4_dest[2:0]};
+	wire _stores_hit_T_133 = ((((_stores_live_T_16 < _stores_live_T_62) & lsuIO_robs_4_ready) & _stores_T_65) & _stores_T_67[5]) & (stores_delta_4[2] ? (stores_delta_4[3] ? lsuIO_robs_4_dest[31:3] == _firstAddr_T_4[31:3] : lsuIO_robs_4_dest[31:3] == _nextPage_T) : (stores_delta_4[3] ? lsuIO_robs_4_dest[31:3] == _prevPage_T : lsuIO_robs_4_dest[31:3] == _firstAddr_T_4[31:3]));
 	wire [3:0] _stores_hit_T_117 = stores_mask_4 >> stores_delta_4[1:0];
 	wire stores_4_0_1 = (_stores_hit_T_133 & ~stores_delta_4[2]) & _stores_hit_T_117[0];
 	wire [2:0] _stores_index_T_35 = stores_delta_4[2:0] + 3'h1;
@@ -22155,9 +22150,8 @@ module LSU (
 	wire [3:0] _stores_hit_T_138 = stores_mask_4 >> _stores_index_T_39[1:0];
 	wire stores_4_3_1 = (_stores_hit_T_133 & ~_stores_index_T_39[2]) & _stores_hit_T_138[0];
 	wire [3:0] stores_mask_5 = (lsuIO_robs_5_type_ == 32'h00000001 ? 4'h1 : (lsuIO_robs_5_type_ == 32'h00000002 ? 4'h3 : 4'hf));
-	wire [5:0] _stores_T_79 = lsuIO_robs_5_id - temp_rs_id;
-	wire [3:0] stores_delta_5 = _GEN_42 - {1'h0, lsuIO_robs_5_dest[2:0]};
-	wire _stores_hit_T_161 = ((((_stores_live_T_20 < _stores_live_T_62) & lsuIO_robs_5_ready) & _stores_T_77) & _stores_T_79[5]) & (stores_delta_5[2] ? (stores_delta_5[3] ? lsuIO_robs_5_dest[31:3] == _GEN_41[(L_index * 32) + 31-:29] : lsuIO_robs_5_dest[31:3] == _nextPage_T) : (stores_delta_5[3] ? lsuIO_robs_5_dest[31:3] == _prevPage_T : lsuIO_robs_5_dest[31:3] == _GEN_41[(L_index * 32) + 31-:29]));
+	wire [3:0] stores_delta_5 = _GEN_41 - {1'h0, lsuIO_robs_5_dest[2:0]};
+	wire _stores_hit_T_161 = ((((_stores_live_T_20 < _stores_live_T_62) & lsuIO_robs_5_ready) & _stores_T_77) & _stores_T_79[5]) & (stores_delta_5[2] ? (stores_delta_5[3] ? lsuIO_robs_5_dest[31:3] == _firstAddr_T_4[31:3] : lsuIO_robs_5_dest[31:3] == _nextPage_T) : (stores_delta_5[3] ? lsuIO_robs_5_dest[31:3] == _prevPage_T : lsuIO_robs_5_dest[31:3] == _firstAddr_T_4[31:3]));
 	wire [3:0] _stores_hit_T_145 = stores_mask_5 >> stores_delta_5[1:0];
 	wire stores_5_0_1 = (_stores_hit_T_161 & ~stores_delta_5[2]) & _stores_hit_T_145[0];
 	wire [2:0] _stores_index_T_43 = stores_delta_5[2:0] + 3'h1;
@@ -22170,9 +22164,8 @@ module LSU (
 	wire [3:0] _stores_hit_T_166 = stores_mask_5 >> _stores_index_T_47[1:0];
 	wire stores_5_3_1 = (_stores_hit_T_161 & ~_stores_index_T_47[2]) & _stores_hit_T_166[0];
 	wire [3:0] stores_mask_6 = (lsuIO_robs_6_type_ == 32'h00000001 ? 4'h1 : (lsuIO_robs_6_type_ == 32'h00000002 ? 4'h3 : 4'hf));
-	wire [5:0] _stores_T_91 = lsuIO_robs_6_id - temp_rs_id;
-	wire [3:0] stores_delta_6 = _GEN_42 - {1'h0, lsuIO_robs_6_dest[2:0]};
-	wire _stores_hit_T_189 = ((((_stores_live_T_24 < _stores_live_T_62) & lsuIO_robs_6_ready) & _stores_T_89) & _stores_T_91[5]) & (stores_delta_6[2] ? (stores_delta_6[3] ? lsuIO_robs_6_dest[31:3] == _GEN_41[(L_index * 32) + 31-:29] : lsuIO_robs_6_dest[31:3] == _nextPage_T) : (stores_delta_6[3] ? lsuIO_robs_6_dest[31:3] == _prevPage_T : lsuIO_robs_6_dest[31:3] == _GEN_41[(L_index * 32) + 31-:29]));
+	wire [3:0] stores_delta_6 = _GEN_41 - {1'h0, lsuIO_robs_6_dest[2:0]};
+	wire _stores_hit_T_189 = ((((_stores_live_T_24 < _stores_live_T_62) & lsuIO_robs_6_ready) & _stores_T_89) & _stores_T_91[5]) & (stores_delta_6[2] ? (stores_delta_6[3] ? lsuIO_robs_6_dest[31:3] == _firstAddr_T_4[31:3] : lsuIO_robs_6_dest[31:3] == _nextPage_T) : (stores_delta_6[3] ? lsuIO_robs_6_dest[31:3] == _prevPage_T : lsuIO_robs_6_dest[31:3] == _firstAddr_T_4[31:3]));
 	wire [3:0] _stores_hit_T_173 = stores_mask_6 >> stores_delta_6[1:0];
 	wire stores_6_0_1 = (_stores_hit_T_189 & ~stores_delta_6[2]) & _stores_hit_T_173[0];
 	wire [2:0] _stores_index_T_51 = stores_delta_6[2:0] + 3'h1;
@@ -22185,9 +22178,8 @@ module LSU (
 	wire [3:0] _stores_hit_T_194 = stores_mask_6 >> _stores_index_T_55[1:0];
 	wire stores_6_3_1 = (_stores_hit_T_189 & ~_stores_index_T_55[2]) & _stores_hit_T_194[0];
 	wire [3:0] stores_mask_7 = (lsuIO_robs_7_type_ == 32'h00000001 ? 4'h1 : (lsuIO_robs_7_type_ == 32'h00000002 ? 4'h3 : 4'hf));
-	wire [5:0] _stores_T_103 = lsuIO_robs_7_id - temp_rs_id;
-	wire [3:0] stores_delta_7 = _GEN_42 - {1'h0, lsuIO_robs_7_dest[2:0]};
-	wire _stores_hit_T_217 = ((((_stores_live_T_28 < _stores_live_T_62) & lsuIO_robs_7_ready) & _stores_T_101) & _stores_T_103[5]) & (stores_delta_7[2] ? (stores_delta_7[3] ? lsuIO_robs_7_dest[31:3] == _GEN_41[(L_index * 32) + 31-:29] : lsuIO_robs_7_dest[31:3] == _nextPage_T) : (stores_delta_7[3] ? lsuIO_robs_7_dest[31:3] == _prevPage_T : lsuIO_robs_7_dest[31:3] == _GEN_41[(L_index * 32) + 31-:29]));
+	wire [3:0] stores_delta_7 = _GEN_41 - {1'h0, lsuIO_robs_7_dest[2:0]};
+	wire _stores_hit_T_217 = ((((_stores_live_T_28 < _stores_live_T_62) & lsuIO_robs_7_ready) & _stores_T_101) & _stores_T_103[5]) & (stores_delta_7[2] ? (stores_delta_7[3] ? lsuIO_robs_7_dest[31:3] == _firstAddr_T_4[31:3] : lsuIO_robs_7_dest[31:3] == _nextPage_T) : (stores_delta_7[3] ? lsuIO_robs_7_dest[31:3] == _prevPage_T : lsuIO_robs_7_dest[31:3] == _firstAddr_T_4[31:3]));
 	wire [3:0] _stores_hit_T_201 = stores_mask_7 >> stores_delta_7[1:0];
 	wire stores_7_0_1 = (_stores_hit_T_217 & ~stores_delta_7[2]) & _stores_hit_T_201[0];
 	wire [2:0] _stores_index_T_59 = stores_delta_7[2:0] + 3'h1;
@@ -22200,9 +22192,8 @@ module LSU (
 	wire [3:0] _stores_hit_T_222 = stores_mask_7 >> _stores_index_T_63[1:0];
 	wire stores_7_3_1 = (_stores_hit_T_217 & ~_stores_index_T_63[2]) & _stores_hit_T_222[0];
 	wire [3:0] stores_mask_8 = (lsuIO_robs_8_type_ == 32'h00000001 ? 4'h1 : (lsuIO_robs_8_type_ == 32'h00000002 ? 4'h3 : 4'hf));
-	wire [5:0] _stores_T_115 = lsuIO_robs_8_id - temp_rs_id;
-	wire [3:0] stores_delta_8 = _GEN_42 - {1'h0, lsuIO_robs_8_dest[2:0]};
-	wire _stores_hit_T_245 = ((((_stores_live_T_32 < _stores_live_T_62) & lsuIO_robs_8_ready) & _stores_T_113) & _stores_T_115[5]) & (stores_delta_8[2] ? (stores_delta_8[3] ? lsuIO_robs_8_dest[31:3] == _GEN_41[(L_index * 32) + 31-:29] : lsuIO_robs_8_dest[31:3] == _nextPage_T) : (stores_delta_8[3] ? lsuIO_robs_8_dest[31:3] == _prevPage_T : lsuIO_robs_8_dest[31:3] == _GEN_41[(L_index * 32) + 31-:29]));
+	wire [3:0] stores_delta_8 = _GEN_41 - {1'h0, lsuIO_robs_8_dest[2:0]};
+	wire _stores_hit_T_245 = ((((_stores_live_T_32 < _stores_live_T_62) & lsuIO_robs_8_ready) & _stores_T_113) & _stores_T_115[5]) & (stores_delta_8[2] ? (stores_delta_8[3] ? lsuIO_robs_8_dest[31:3] == _firstAddr_T_4[31:3] : lsuIO_robs_8_dest[31:3] == _nextPage_T) : (stores_delta_8[3] ? lsuIO_robs_8_dest[31:3] == _prevPage_T : lsuIO_robs_8_dest[31:3] == _firstAddr_T_4[31:3]));
 	wire [3:0] _stores_hit_T_229 = stores_mask_8 >> stores_delta_8[1:0];
 	wire stores_8_0_1 = (_stores_hit_T_245 & ~stores_delta_8[2]) & _stores_hit_T_229[0];
 	wire [2:0] _stores_index_T_67 = stores_delta_8[2:0] + 3'h1;
@@ -22215,9 +22206,8 @@ module LSU (
 	wire [3:0] _stores_hit_T_250 = stores_mask_8 >> _stores_index_T_71[1:0];
 	wire stores_8_3_1 = (_stores_hit_T_245 & ~_stores_index_T_71[2]) & _stores_hit_T_250[0];
 	wire [3:0] stores_mask_9 = (lsuIO_robs_9_type_ == 32'h00000001 ? 4'h1 : (lsuIO_robs_9_type_ == 32'h00000002 ? 4'h3 : 4'hf));
-	wire [5:0] _stores_T_127 = lsuIO_robs_9_id - temp_rs_id;
-	wire [3:0] stores_delta_9 = _GEN_42 - {1'h0, lsuIO_robs_9_dest[2:0]};
-	wire _stores_hit_T_273 = ((((_stores_live_T_36 < _stores_live_T_62) & lsuIO_robs_9_ready) & _stores_T_125) & _stores_T_127[5]) & (stores_delta_9[2] ? (stores_delta_9[3] ? lsuIO_robs_9_dest[31:3] == _GEN_41[(L_index * 32) + 31-:29] : lsuIO_robs_9_dest[31:3] == _nextPage_T) : (stores_delta_9[3] ? lsuIO_robs_9_dest[31:3] == _prevPage_T : lsuIO_robs_9_dest[31:3] == _GEN_41[(L_index * 32) + 31-:29]));
+	wire [3:0] stores_delta_9 = _GEN_41 - {1'h0, lsuIO_robs_9_dest[2:0]};
+	wire _stores_hit_T_273 = ((((_stores_live_T_36 < _stores_live_T_62) & lsuIO_robs_9_ready) & _stores_T_125) & _stores_T_127[5]) & (stores_delta_9[2] ? (stores_delta_9[3] ? lsuIO_robs_9_dest[31:3] == _firstAddr_T_4[31:3] : lsuIO_robs_9_dest[31:3] == _nextPage_T) : (stores_delta_9[3] ? lsuIO_robs_9_dest[31:3] == _prevPage_T : lsuIO_robs_9_dest[31:3] == _firstAddr_T_4[31:3]));
 	wire [3:0] _stores_hit_T_257 = stores_mask_9 >> stores_delta_9[1:0];
 	wire stores_9_0_1 = (_stores_hit_T_273 & ~stores_delta_9[2]) & _stores_hit_T_257[0];
 	wire [2:0] _stores_index_T_75 = stores_delta_9[2:0] + 3'h1;
@@ -22230,9 +22220,8 @@ module LSU (
 	wire [3:0] _stores_hit_T_278 = stores_mask_9 >> _stores_index_T_79[1:0];
 	wire stores_9_3_1 = (_stores_hit_T_273 & ~_stores_index_T_79[2]) & _stores_hit_T_278[0];
 	wire [3:0] stores_mask_10 = (lsuIO_robs_10_type_ == 32'h00000001 ? 4'h1 : (lsuIO_robs_10_type_ == 32'h00000002 ? 4'h3 : 4'hf));
-	wire [5:0] _stores_T_139 = lsuIO_robs_10_id - temp_rs_id;
-	wire [3:0] stores_delta_10 = _GEN_42 - {1'h0, lsuIO_robs_10_dest[2:0]};
-	wire _stores_hit_T_301 = ((((_stores_live_T_40 < _stores_live_T_62) & lsuIO_robs_10_ready) & _stores_T_137) & _stores_T_139[5]) & (stores_delta_10[2] ? (stores_delta_10[3] ? lsuIO_robs_10_dest[31:3] == _GEN_41[(L_index * 32) + 31-:29] : lsuIO_robs_10_dest[31:3] == _nextPage_T) : (stores_delta_10[3] ? lsuIO_robs_10_dest[31:3] == _prevPage_T : lsuIO_robs_10_dest[31:3] == _GEN_41[(L_index * 32) + 31-:29]));
+	wire [3:0] stores_delta_10 = _GEN_41 - {1'h0, lsuIO_robs_10_dest[2:0]};
+	wire _stores_hit_T_301 = ((((_stores_live_T_40 < _stores_live_T_62) & lsuIO_robs_10_ready) & _stores_T_137) & _stores_T_139[5]) & (stores_delta_10[2] ? (stores_delta_10[3] ? lsuIO_robs_10_dest[31:3] == _firstAddr_T_4[31:3] : lsuIO_robs_10_dest[31:3] == _nextPage_T) : (stores_delta_10[3] ? lsuIO_robs_10_dest[31:3] == _prevPage_T : lsuIO_robs_10_dest[31:3] == _firstAddr_T_4[31:3]));
 	wire [3:0] _stores_hit_T_285 = stores_mask_10 >> stores_delta_10[1:0];
 	wire stores_10_0_1 = (_stores_hit_T_301 & ~stores_delta_10[2]) & _stores_hit_T_285[0];
 	wire [2:0] _stores_index_T_83 = stores_delta_10[2:0] + 3'h1;
@@ -22245,9 +22234,8 @@ module LSU (
 	wire [3:0] _stores_hit_T_306 = stores_mask_10 >> _stores_index_T_87[1:0];
 	wire stores_10_3_1 = (_stores_hit_T_301 & ~_stores_index_T_87[2]) & _stores_hit_T_306[0];
 	wire [3:0] stores_mask_11 = (lsuIO_robs_11_type_ == 32'h00000001 ? 4'h1 : (lsuIO_robs_11_type_ == 32'h00000002 ? 4'h3 : 4'hf));
-	wire [5:0] _stores_T_151 = lsuIO_robs_11_id - temp_rs_id;
-	wire [3:0] stores_delta_11 = _GEN_42 - {1'h0, lsuIO_robs_11_dest[2:0]};
-	wire _stores_hit_T_329 = ((((_stores_live_T_44 < _stores_live_T_62) & lsuIO_robs_11_ready) & _stores_T_149) & _stores_T_151[5]) & (stores_delta_11[2] ? (stores_delta_11[3] ? lsuIO_robs_11_dest[31:3] == _GEN_41[(L_index * 32) + 31-:29] : lsuIO_robs_11_dest[31:3] == _nextPage_T) : (stores_delta_11[3] ? lsuIO_robs_11_dest[31:3] == _prevPage_T : lsuIO_robs_11_dest[31:3] == _GEN_41[(L_index * 32) + 31-:29]));
+	wire [3:0] stores_delta_11 = _GEN_41 - {1'h0, lsuIO_robs_11_dest[2:0]};
+	wire _stores_hit_T_329 = ((((_stores_live_T_44 < _stores_live_T_62) & lsuIO_robs_11_ready) & _stores_T_149) & _stores_T_151[5]) & (stores_delta_11[2] ? (stores_delta_11[3] ? lsuIO_robs_11_dest[31:3] == _firstAddr_T_4[31:3] : lsuIO_robs_11_dest[31:3] == _nextPage_T) : (stores_delta_11[3] ? lsuIO_robs_11_dest[31:3] == _prevPage_T : lsuIO_robs_11_dest[31:3] == _firstAddr_T_4[31:3]));
 	wire [3:0] _stores_hit_T_313 = stores_mask_11 >> stores_delta_11[1:0];
 	wire stores_11_0_1 = (_stores_hit_T_329 & ~stores_delta_11[2]) & _stores_hit_T_313[0];
 	wire [2:0] _stores_index_T_91 = stores_delta_11[2:0] + 3'h1;
@@ -22260,9 +22248,8 @@ module LSU (
 	wire [3:0] _stores_hit_T_334 = stores_mask_11 >> _stores_index_T_95[1:0];
 	wire stores_11_3_1 = (_stores_hit_T_329 & ~_stores_index_T_95[2]) & _stores_hit_T_334[0];
 	wire [3:0] stores_mask_12 = (lsuIO_robs_12_type_ == 32'h00000001 ? 4'h1 : (lsuIO_robs_12_type_ == 32'h00000002 ? 4'h3 : 4'hf));
-	wire [5:0] _stores_T_163 = lsuIO_robs_12_id - temp_rs_id;
-	wire [3:0] stores_delta_12 = _GEN_42 - {1'h0, lsuIO_robs_12_dest[2:0]};
-	wire _stores_hit_T_357 = ((((_stores_live_T_48 < _stores_live_T_62) & lsuIO_robs_12_ready) & _stores_T_161) & _stores_T_163[5]) & (stores_delta_12[2] ? (stores_delta_12[3] ? lsuIO_robs_12_dest[31:3] == _GEN_41[(L_index * 32) + 31-:29] : lsuIO_robs_12_dest[31:3] == _nextPage_T) : (stores_delta_12[3] ? lsuIO_robs_12_dest[31:3] == _prevPage_T : lsuIO_robs_12_dest[31:3] == _GEN_41[(L_index * 32) + 31-:29]));
+	wire [3:0] stores_delta_12 = _GEN_41 - {1'h0, lsuIO_robs_12_dest[2:0]};
+	wire _stores_hit_T_357 = ((((_stores_live_T_48 < _stores_live_T_62) & lsuIO_robs_12_ready) & _stores_T_161) & _stores_T_163[5]) & (stores_delta_12[2] ? (stores_delta_12[3] ? lsuIO_robs_12_dest[31:3] == _firstAddr_T_4[31:3] : lsuIO_robs_12_dest[31:3] == _nextPage_T) : (stores_delta_12[3] ? lsuIO_robs_12_dest[31:3] == _prevPage_T : lsuIO_robs_12_dest[31:3] == _firstAddr_T_4[31:3]));
 	wire [3:0] _stores_hit_T_341 = stores_mask_12 >> stores_delta_12[1:0];
 	wire stores_12_0_1 = (_stores_hit_T_357 & ~stores_delta_12[2]) & _stores_hit_T_341[0];
 	wire [2:0] _stores_index_T_99 = stores_delta_12[2:0] + 3'h1;
@@ -22275,9 +22262,8 @@ module LSU (
 	wire [3:0] _stores_hit_T_362 = stores_mask_12 >> _stores_index_T_103[1:0];
 	wire stores_12_3_1 = (_stores_hit_T_357 & ~_stores_index_T_103[2]) & _stores_hit_T_362[0];
 	wire [3:0] stores_mask_13 = (lsuIO_robs_13_type_ == 32'h00000001 ? 4'h1 : (lsuIO_robs_13_type_ == 32'h00000002 ? 4'h3 : 4'hf));
-	wire [5:0] _stores_T_175 = lsuIO_robs_13_id - temp_rs_id;
-	wire [3:0] stores_delta_13 = _GEN_42 - {1'h0, lsuIO_robs_13_dest[2:0]};
-	wire _stores_hit_T_385 = ((((_stores_live_T_52 < _stores_live_T_62) & lsuIO_robs_13_ready) & _stores_T_173) & _stores_T_175[5]) & (stores_delta_13[2] ? (stores_delta_13[3] ? lsuIO_robs_13_dest[31:3] == _GEN_41[(L_index * 32) + 31-:29] : lsuIO_robs_13_dest[31:3] == _nextPage_T) : (stores_delta_13[3] ? lsuIO_robs_13_dest[31:3] == _prevPage_T : lsuIO_robs_13_dest[31:3] == _GEN_41[(L_index * 32) + 31-:29]));
+	wire [3:0] stores_delta_13 = _GEN_41 - {1'h0, lsuIO_robs_13_dest[2:0]};
+	wire _stores_hit_T_385 = ((((_stores_live_T_52 < _stores_live_T_62) & lsuIO_robs_13_ready) & _stores_T_173) & _stores_T_175[5]) & (stores_delta_13[2] ? (stores_delta_13[3] ? lsuIO_robs_13_dest[31:3] == _firstAddr_T_4[31:3] : lsuIO_robs_13_dest[31:3] == _nextPage_T) : (stores_delta_13[3] ? lsuIO_robs_13_dest[31:3] == _prevPage_T : lsuIO_robs_13_dest[31:3] == _firstAddr_T_4[31:3]));
 	wire [3:0] _stores_hit_T_369 = stores_mask_13 >> stores_delta_13[1:0];
 	wire stores_13_0_1 = (_stores_hit_T_385 & ~stores_delta_13[2]) & _stores_hit_T_369[0];
 	wire [2:0] _stores_index_T_107 = stores_delta_13[2:0] + 3'h1;
@@ -22290,9 +22276,8 @@ module LSU (
 	wire [3:0] _stores_hit_T_390 = stores_mask_13 >> _stores_index_T_111[1:0];
 	wire stores_13_3_1 = (_stores_hit_T_385 & ~_stores_index_T_111[2]) & _stores_hit_T_390[0];
 	wire [3:0] stores_mask_14 = (lsuIO_robs_14_type_ == 32'h00000001 ? 4'h1 : (lsuIO_robs_14_type_ == 32'h00000002 ? 4'h3 : 4'hf));
-	wire [5:0] _stores_T_187 = lsuIO_robs_14_id - temp_rs_id;
-	wire [3:0] stores_delta_14 = _GEN_42 - {1'h0, lsuIO_robs_14_dest[2:0]};
-	wire _stores_hit_T_413 = ((((_stores_live_T_56 < _stores_live_T_62) & lsuIO_robs_14_ready) & _stores_T_185) & _stores_T_187[5]) & (stores_delta_14[2] ? (stores_delta_14[3] ? lsuIO_robs_14_dest[31:3] == _GEN_41[(L_index * 32) + 31-:29] : lsuIO_robs_14_dest[31:3] == _nextPage_T) : (stores_delta_14[3] ? lsuIO_robs_14_dest[31:3] == _prevPage_T : lsuIO_robs_14_dest[31:3] == _GEN_41[(L_index * 32) + 31-:29]));
+	wire [3:0] stores_delta_14 = _GEN_41 - {1'h0, lsuIO_robs_14_dest[2:0]};
+	wire _stores_hit_T_413 = ((((_stores_live_T_56 < _stores_live_T_62) & lsuIO_robs_14_ready) & _stores_T_185) & _stores_T_187[5]) & (stores_delta_14[2] ? (stores_delta_14[3] ? lsuIO_robs_14_dest[31:3] == _firstAddr_T_4[31:3] : lsuIO_robs_14_dest[31:3] == _nextPage_T) : (stores_delta_14[3] ? lsuIO_robs_14_dest[31:3] == _prevPage_T : lsuIO_robs_14_dest[31:3] == _firstAddr_T_4[31:3]));
 	wire [3:0] _stores_hit_T_397 = stores_mask_14 >> stores_delta_14[1:0];
 	wire stores_14_0_1 = (_stores_hit_T_413 & ~stores_delta_14[2]) & _stores_hit_T_397[0];
 	wire [2:0] _stores_index_T_115 = stores_delta_14[2:0] + 3'h1;
@@ -22305,9 +22290,8 @@ module LSU (
 	wire [3:0] _stores_hit_T_418 = stores_mask_14 >> _stores_index_T_119[1:0];
 	wire stores_14_3_1 = (_stores_hit_T_413 & ~_stores_index_T_119[2]) & _stores_hit_T_418[0];
 	wire [3:0] stores_mask_15 = (lsuIO_robs_15_type_ == 32'h00000001 ? 4'h1 : (lsuIO_robs_15_type_ == 32'h00000002 ? 4'h3 : 4'hf));
-	wire [5:0] _stores_T_199 = lsuIO_robs_15_id - temp_rs_id;
-	wire [3:0] stores_delta_15 = _GEN_42 - {1'h0, lsuIO_robs_15_dest[2:0]};
-	wire _stores_hit_T_441 = ((((_stores_live_T_60 < _stores_live_T_62) & lsuIO_robs_15_ready) & _stores_T_197) & _stores_T_199[5]) & (stores_delta_15[2] ? (stores_delta_15[3] ? lsuIO_robs_15_dest[31:3] == _GEN_41[(L_index * 32) + 31-:29] : lsuIO_robs_15_dest[31:3] == _nextPage_T) : (stores_delta_15[3] ? lsuIO_robs_15_dest[31:3] == _prevPage_T : lsuIO_robs_15_dest[31:3] == _GEN_41[(L_index * 32) + 31-:29]));
+	wire [3:0] stores_delta_15 = _GEN_41 - {1'h0, lsuIO_robs_15_dest[2:0]};
+	wire _stores_hit_T_441 = ((((_stores_live_T_60 < _stores_live_T_62) & lsuIO_robs_15_ready) & _stores_T_197) & _stores_T_199[5]) & (stores_delta_15[2] ? (stores_delta_15[3] ? lsuIO_robs_15_dest[31:3] == _firstAddr_T_4[31:3] : lsuIO_robs_15_dest[31:3] == _nextPage_T) : (stores_delta_15[3] ? lsuIO_robs_15_dest[31:3] == _prevPage_T : lsuIO_robs_15_dest[31:3] == _firstAddr_T_4[31:3]));
 	wire [3:0] _stores_hit_T_425 = stores_mask_15 >> stores_delta_15[1:0];
 	wire [2:0] _stores_index_T_123 = stores_delta_15[2:0] + 3'h1;
 	wire [3:0] _stores_hit_T_432 = stores_mask_15 >> _stores_index_T_123[1:0];
@@ -22327,167 +22311,177 @@ module LSU (
 	wire _wrapped_T_13 = lsuIO_l > 4'hd;
 	wire [15:0] wrapped = {1'h0, &lsuIO_l, _wrapped_T_13, _wrapped_T_12, _wrapped_T_11, _wrapped_T_10, _wrapped_T_9, _wrapped_T_8, lsuIO_l[3], _wrapped_T_6, _wrapped_T_5, _wrapped_T_4, |lsuIO_l[3:2], _wrapped_T_2, |lsuIO_l[3:1], |lsuIO_l};
 	wire [15:0] hits = {(_stores_hit_T_441 & ~stores_delta_15[2]) & _stores_hit_T_425[0], stores_14_0_1, stores_13_0_1, stores_12_0_1, stores_11_0_1, stores_10_0_1, stores_9_0_1, stores_8_0_1, stores_7_0_1, stores_6_0_1, stores_5_0_1, stores_4_0_1, stores_3_0_1, stores_2_0_1, stores_1_0_1, stores_0_0_1};
-	wire [14:0] _GEN_47 = {&lsuIO_l, _wrapped_T_13, _wrapped_T_12, _wrapped_T_11, _wrapped_T_10, _wrapped_T_9, _wrapped_T_8, lsuIO_l[3], _wrapped_T_6, _wrapped_T_5, _wrapped_T_4, |lsuIO_l[3:2], _wrapped_T_2, |lsuIO_l[3:1], |lsuIO_l};
-	wire [15:0] segment = ({16 {({stores_14_0_1, stores_13_0_1, stores_12_0_1, stores_11_0_1, stores_10_0_1, stores_9_0_1, stores_8_0_1, stores_7_0_1, stores_6_0_1, stores_5_0_1, stores_4_0_1, stores_3_0_1, stores_2_0_1, stores_1_0_1, stores_0_0_1} & _GEN_47) == 15'h0000}} | wrapped) & hits;
-	wire [3:0] _GEN_48 = {{segment[5:4], segment[7]} & 3'h5, 1'h0} | ({segment[7:6], segment[9:8]} & 4'h5);
-	wire [15:0] _pick_T_70 = (segment[15] ? 16'h0001 : (segment[14] ? 16'h0002 : (segment[13] ? 16'h0004 : (segment[12] ? 16'h0008 : (segment[11] ? 16'h0010 : (segment[10] ? 16'h0020 : (segment[9] ? 16'h0040 : (_GEN_48[0] ? 16'h0080 : (_GEN_48[1] ? 16'h0100 : (_GEN_48[2] ? 16'h0200 : (_GEN_48[3] ? 16'h0400 : (segment[4] ? 16'h0800 : (segment[3] ? 16'h1000 : (segment[2] ? 16'h2000 : (segment[1] ? 16'h4000 : {segment[0], 15'h0000})))))))))))))));
-	wire [3:0] _GEN_49 = {{_pick_T_70[5:4], _pick_T_70[7]} & 3'h5, 1'h0} | ({_pick_T_70[7:6], _pick_T_70[9:8]} & 4'h5);
-	wire [31:0] _GEN_50 = {lsuIO_robs_0_value[31:24], lsuIO_robs_0_value[23:16], lsuIO_robs_0_value[15:8], lsuIO_robs_0_value[7:0]};
-	wire [31:0] _GEN_51 = {lsuIO_robs_1_value[31:24], lsuIO_robs_1_value[23:16], lsuIO_robs_1_value[15:8], lsuIO_robs_1_value[7:0]};
-	wire [31:0] _GEN_52 = {lsuIO_robs_2_value[31:24], lsuIO_robs_2_value[23:16], lsuIO_robs_2_value[15:8], lsuIO_robs_2_value[7:0]};
-	wire [31:0] _GEN_53 = {lsuIO_robs_3_value[31:24], lsuIO_robs_3_value[23:16], lsuIO_robs_3_value[15:8], lsuIO_robs_3_value[7:0]};
-	wire [31:0] _GEN_54 = {lsuIO_robs_4_value[31:24], lsuIO_robs_4_value[23:16], lsuIO_robs_4_value[15:8], lsuIO_robs_4_value[7:0]};
-	wire [31:0] _GEN_55 = {lsuIO_robs_5_value[31:24], lsuIO_robs_5_value[23:16], lsuIO_robs_5_value[15:8], lsuIO_robs_5_value[7:0]};
-	wire [31:0] _GEN_56 = {lsuIO_robs_6_value[31:24], lsuIO_robs_6_value[23:16], lsuIO_robs_6_value[15:8], lsuIO_robs_6_value[7:0]};
-	wire [31:0] _GEN_57 = {lsuIO_robs_7_value[31:24], lsuIO_robs_7_value[23:16], lsuIO_robs_7_value[15:8], lsuIO_robs_7_value[7:0]};
-	wire [31:0] _GEN_58 = {lsuIO_robs_8_value[31:24], lsuIO_robs_8_value[23:16], lsuIO_robs_8_value[15:8], lsuIO_robs_8_value[7:0]};
-	wire [31:0] _GEN_59 = {lsuIO_robs_9_value[31:24], lsuIO_robs_9_value[23:16], lsuIO_robs_9_value[15:8], lsuIO_robs_9_value[7:0]};
-	wire [31:0] _GEN_60 = {lsuIO_robs_10_value[31:24], lsuIO_robs_10_value[23:16], lsuIO_robs_10_value[15:8], lsuIO_robs_10_value[7:0]};
-	wire [31:0] _GEN_61 = {lsuIO_robs_11_value[31:24], lsuIO_robs_11_value[23:16], lsuIO_robs_11_value[15:8], lsuIO_robs_11_value[7:0]};
-	wire [31:0] _GEN_62 = {lsuIO_robs_12_value[31:24], lsuIO_robs_12_value[23:16], lsuIO_robs_12_value[15:8], lsuIO_robs_12_value[7:0]};
-	wire [31:0] _GEN_63 = {lsuIO_robs_13_value[31:24], lsuIO_robs_13_value[23:16], lsuIO_robs_13_value[15:8], lsuIO_robs_13_value[7:0]};
-	wire [31:0] _GEN_64 = {lsuIO_robs_14_value[31:24], lsuIO_robs_14_value[23:16], lsuIO_robs_14_value[15:8], lsuIO_robs_14_value[7:0]};
-	wire [31:0] _GEN_65 = {lsuIO_robs_15_value[31:24], lsuIO_robs_15_value[23:16], lsuIO_robs_15_value[15:8], lsuIO_robs_15_value[7:0]};
+	wire [14:0] _GEN_46 = {&lsuIO_l, _wrapped_T_13, _wrapped_T_12, _wrapped_T_11, _wrapped_T_10, _wrapped_T_9, _wrapped_T_8, lsuIO_l[3], _wrapped_T_6, _wrapped_T_5, _wrapped_T_4, |lsuIO_l[3:2], _wrapped_T_2, |lsuIO_l[3:1], |lsuIO_l};
+	wire [15:0] segment = ({16 {({stores_14_0_1, stores_13_0_1, stores_12_0_1, stores_11_0_1, stores_10_0_1, stores_9_0_1, stores_8_0_1, stores_7_0_1, stores_6_0_1, stores_5_0_1, stores_4_0_1, stores_3_0_1, stores_2_0_1, stores_1_0_1, stores_0_0_1} & _GEN_46) == 15'h0000}} | wrapped) & hits;
+	wire [3:0] _GEN_47 = {{segment[5:4], segment[7]} & 3'h5, 1'h0} | ({segment[7:6], segment[9:8]} & 4'h5);
+	wire [15:0] _pick_T_70 = (segment[15] ? 16'h0001 : (segment[14] ? 16'h0002 : (segment[13] ? 16'h0004 : (segment[12] ? 16'h0008 : (segment[11] ? 16'h0010 : (segment[10] ? 16'h0020 : (segment[9] ? 16'h0040 : (_GEN_47[0] ? 16'h0080 : (_GEN_47[1] ? 16'h0100 : (_GEN_47[2] ? 16'h0200 : (_GEN_47[3] ? 16'h0400 : (segment[4] ? 16'h0800 : (segment[3] ? 16'h1000 : (segment[2] ? 16'h2000 : (segment[1] ? 16'h4000 : {segment[0], 15'h0000})))))))))))))));
+	wire [3:0] _GEN_48 = {{_pick_T_70[5:4], _pick_T_70[7]} & 3'h5, 1'h0} | ({_pick_T_70[7:6], _pick_T_70[9:8]} & 4'h5);
+	wire [31:0] _GEN_49 = {lsuIO_robs_0_value[31:24], lsuIO_robs_0_value[23:16], lsuIO_robs_0_value[15:8], lsuIO_robs_0_value[7:0]};
+	wire [31:0] _GEN_50 = {lsuIO_robs_1_value[31:24], lsuIO_robs_1_value[23:16], lsuIO_robs_1_value[15:8], lsuIO_robs_1_value[7:0]};
+	wire [31:0] _GEN_51 = {lsuIO_robs_2_value[31:24], lsuIO_robs_2_value[23:16], lsuIO_robs_2_value[15:8], lsuIO_robs_2_value[7:0]};
+	wire [31:0] _GEN_52 = {lsuIO_robs_3_value[31:24], lsuIO_robs_3_value[23:16], lsuIO_robs_3_value[15:8], lsuIO_robs_3_value[7:0]};
+	wire [31:0] _GEN_53 = {lsuIO_robs_4_value[31:24], lsuIO_robs_4_value[23:16], lsuIO_robs_4_value[15:8], lsuIO_robs_4_value[7:0]};
+	wire [31:0] _GEN_54 = {lsuIO_robs_5_value[31:24], lsuIO_robs_5_value[23:16], lsuIO_robs_5_value[15:8], lsuIO_robs_5_value[7:0]};
+	wire [31:0] _GEN_55 = {lsuIO_robs_6_value[31:24], lsuIO_robs_6_value[23:16], lsuIO_robs_6_value[15:8], lsuIO_robs_6_value[7:0]};
+	wire [31:0] _GEN_56 = {lsuIO_robs_7_value[31:24], lsuIO_robs_7_value[23:16], lsuIO_robs_7_value[15:8], lsuIO_robs_7_value[7:0]};
+	wire [31:0] _GEN_57 = {lsuIO_robs_8_value[31:24], lsuIO_robs_8_value[23:16], lsuIO_robs_8_value[15:8], lsuIO_robs_8_value[7:0]};
+	wire [31:0] _GEN_58 = {lsuIO_robs_9_value[31:24], lsuIO_robs_9_value[23:16], lsuIO_robs_9_value[15:8], lsuIO_robs_9_value[7:0]};
+	wire [31:0] _GEN_59 = {lsuIO_robs_10_value[31:24], lsuIO_robs_10_value[23:16], lsuIO_robs_10_value[15:8], lsuIO_robs_10_value[7:0]};
+	wire [31:0] _GEN_60 = {lsuIO_robs_11_value[31:24], lsuIO_robs_11_value[23:16], lsuIO_robs_11_value[15:8], lsuIO_robs_11_value[7:0]};
+	wire [31:0] _GEN_61 = {lsuIO_robs_12_value[31:24], lsuIO_robs_12_value[23:16], lsuIO_robs_12_value[15:8], lsuIO_robs_12_value[7:0]};
+	wire [31:0] _GEN_62 = {lsuIO_robs_13_value[31:24], lsuIO_robs_13_value[23:16], lsuIO_robs_13_value[15:8], lsuIO_robs_13_value[7:0]};
+	wire [31:0] _GEN_63 = {lsuIO_robs_14_value[31:24], lsuIO_robs_14_value[23:16], lsuIO_robs_14_value[15:8], lsuIO_robs_14_value[7:0]};
+	wire [31:0] _GEN_64 = {lsuIO_robs_15_value[31:24], lsuIO_robs_15_value[23:16], lsuIO_robs_15_value[15:8], lsuIO_robs_15_value[7:0]};
+	wire [8:0] _GEN_65 = (|hits ? {1'h0, (((((((((((((((_pick_T_70[15] ? _GEN_49[stores_delta[1:0] * 8+:8] : 8'h00) | (_pick_T_70[14] ? _GEN_50[stores_delta_1[1:0] * 8+:8] : 8'h00)) | (_pick_T_70[13] ? _GEN_51[stores_delta_2[1:0] * 8+:8] : 8'h00)) | (_pick_T_70[12] ? _GEN_52[stores_delta_3[1:0] * 8+:8] : 8'h00)) | (_pick_T_70[11] ? _GEN_53[stores_delta_4[1:0] * 8+:8] : 8'h00)) | (_pick_T_70[10] ? _GEN_54[stores_delta_5[1:0] * 8+:8] : 8'h00)) | (_pick_T_70[9] ? _GEN_55[stores_delta_6[1:0] * 8+:8] : 8'h00)) | (_GEN_48[0] ? _GEN_56[stores_delta_7[1:0] * 8+:8] : 8'h00)) | (_GEN_48[1] ? _GEN_57[stores_delta_8[1:0] * 8+:8] : 8'h00)) | (_GEN_48[2] ? _GEN_58[stores_delta_9[1:0] * 8+:8] : 8'h00)) | (_GEN_48[3] ? _GEN_59[stores_delta_10[1:0] * 8+:8] : 8'h00)) | (_pick_T_70[4] ? _GEN_60[stores_delta_11[1:0] * 8+:8] : 8'h00)) | (_pick_T_70[3] ? _GEN_61[stores_delta_12[1:0] * 8+:8] : 8'h00)) | (_pick_T_70[2] ? _GEN_62[stores_delta_13[1:0] * 8+:8] : 8'h00)) | (_pick_T_70[1] ? _GEN_63[stores_delta_14[1:0] * 8+:8] : 8'h00)) | (_pick_T_70[0] ? _GEN_64[stores_delta_15[1:0] * 8+:8] : 8'h00)} : ((_bytes_hit_T_105 & ~bytes_delta_3[2]) & _bytes_hit_T_89[0] ? {1'h0, _GEN_45[bytes_delta_3[1:0] * 8+:8]} : ((_bytes_hit_T_77 & ~bytes_delta_2[2]) & _bytes_hit_T_61[0] ? {1'h0, _GEN_44[bytes_delta_2[1:0] * 8+:8]} : ((_bytes_hit_T_49 & ~bytes_delta_1[2]) & _bytes_hit_T_33[0] ? {1'h0, _GEN_43[bytes_delta_1[1:0] * 8+:8]} : ((_bytes_hit_T_21 & ~bytes_delta[2]) & _bytes_hit_T_5[0] ? {1'h0, _GEN_42[bytes_delta[1:0] * 8+:8]} : 9'h100)))));
 	wire _GEN_66 = start_process & |len[2:0];
-	wire [8:0] vals_0 = (_GEN_66 ? (|hits ? {1'h0, (((((((((((((((_pick_T_70[15] ? _GEN_50[stores_delta[1:0] * 8+:8] : 8'h00) | (_pick_T_70[14] ? _GEN_51[stores_delta_1[1:0] * 8+:8] : 8'h00)) | (_pick_T_70[13] ? _GEN_52[stores_delta_2[1:0] * 8+:8] : 8'h00)) | (_pick_T_70[12] ? _GEN_53[stores_delta_3[1:0] * 8+:8] : 8'h00)) | (_pick_T_70[11] ? _GEN_54[stores_delta_4[1:0] * 8+:8] : 8'h00)) | (_pick_T_70[10] ? _GEN_55[stores_delta_5[1:0] * 8+:8] : 8'h00)) | (_pick_T_70[9] ? _GEN_56[stores_delta_6[1:0] * 8+:8] : 8'h00)) | (_GEN_49[0] ? _GEN_57[stores_delta_7[1:0] * 8+:8] : 8'h00)) | (_GEN_49[1] ? _GEN_58[stores_delta_8[1:0] * 8+:8] : 8'h00)) | (_GEN_49[2] ? _GEN_59[stores_delta_9[1:0] * 8+:8] : 8'h00)) | (_GEN_49[3] ? _GEN_60[stores_delta_10[1:0] * 8+:8] : 8'h00)) | (_pick_T_70[4] ? _GEN_61[stores_delta_11[1:0] * 8+:8] : 8'h00)) | (_pick_T_70[3] ? _GEN_62[stores_delta_12[1:0] * 8+:8] : 8'h00)) | (_pick_T_70[2] ? _GEN_63[stores_delta_13[1:0] * 8+:8] : 8'h00)) | (_pick_T_70[1] ? _GEN_64[stores_delta_14[1:0] * 8+:8] : 8'h00)) | (_pick_T_70[0] ? _GEN_65[stores_delta_15[1:0] * 8+:8] : 8'h00)} : ((_bytes_hit_T_105 & ~bytes_delta_3[2]) & _bytes_hit_T_89[0] ? {1'h0, _GEN_46[bytes_delta_3[1:0] * 8+:8]} : ((_bytes_hit_T_77 & ~bytes_delta_2[2]) & _bytes_hit_T_61[0] ? {1'h0, _GEN_45[bytes_delta_2[1:0] * 8+:8]} : ((_bytes_hit_T_49 & ~bytes_delta_1[2]) & _bytes_hit_T_33[0] ? {1'h0, _GEN_44[bytes_delta_1[1:0] * 8+:8]} : ((_bytes_hit_T_21 & ~bytes_delta[2]) & _bytes_hit_T_5[0] ? {1'h0, _GEN_43[bytes_delta[1:0] * 8+:8]} : 9'h100))))) : 9'h100);
+	wire [8:0] vals_0 = (_GEN_66 ? _GEN_65 : 9'h100);
 	wire [15:0] hits_1 = {(_stores_hit_T_441 & ~_stores_index_T_123[2]) & _stores_hit_T_432[0], stores_14_1_1, stores_13_1_1, stores_12_1_1, stores_11_1_1, stores_10_1_1, stores_9_1_1, stores_8_1_1, stores_7_1_1, stores_6_1_1, stores_5_1_1, stores_4_1_1, stores_3_1_1, stores_2_1_1, stores_1_1_1, stores_0_1_1};
-	wire [15:0] segment_1 = ({16 {({stores_14_1_1, stores_13_1_1, stores_12_1_1, stores_11_1_1, stores_10_1_1, stores_9_1_1, stores_8_1_1, stores_7_1_1, stores_6_1_1, stores_5_1_1, stores_4_1_1, stores_3_1_1, stores_2_1_1, stores_1_1_1, stores_0_1_1} & _GEN_47) == 15'h0000}} | wrapped) & hits_1;
+	wire [15:0] segment_1 = ({16 {({stores_14_1_1, stores_13_1_1, stores_12_1_1, stores_11_1_1, stores_10_1_1, stores_9_1_1, stores_8_1_1, stores_7_1_1, stores_6_1_1, stores_5_1_1, stores_4_1_1, stores_3_1_1, stores_2_1_1, stores_1_1_1, stores_0_1_1} & _GEN_46) == 15'h0000}} | wrapped) & hits_1;
 	wire [3:0] _GEN_67 = {{segment_1[5:4], segment_1[7]} & 3'h5, 1'h0} | ({segment_1[7:6], segment_1[9:8]} & 4'h5);
 	wire [15:0] _pick_T_179 = (segment_1[15] ? 16'h0001 : (segment_1[14] ? 16'h0002 : (segment_1[13] ? 16'h0004 : (segment_1[12] ? 16'h0008 : (segment_1[11] ? 16'h0010 : (segment_1[10] ? 16'h0020 : (segment_1[9] ? 16'h0040 : (_GEN_67[0] ? 16'h0080 : (_GEN_67[1] ? 16'h0100 : (_GEN_67[2] ? 16'h0200 : (_GEN_67[3] ? 16'h0400 : (segment_1[4] ? 16'h0800 : (segment_1[3] ? 16'h1000 : (segment_1[2] ? 16'h2000 : (segment_1[1] ? 16'h4000 : {segment_1[0], 15'h0000})))))))))))))));
 	wire [3:0] _GEN_68 = {{_pick_T_179[5:4], _pick_T_179[7]} & 3'h5, 1'h0} | ({_pick_T_179[7:6], _pick_T_179[9:8]} & 4'h5);
-	wire [8:0] vals_1 = (_GEN_66 ? (|hits_1 ? {1'h0, (((((((((((((((_pick_T_179[15] ? _GEN_50[_stores_index_T_3[1:0] * 8+:8] : 8'h00) | (_pick_T_179[14] ? _GEN_51[_stores_index_T_11[1:0] * 8+:8] : 8'h00)) | (_pick_T_179[13] ? _GEN_52[_stores_index_T_19[1:0] * 8+:8] : 8'h00)) | (_pick_T_179[12] ? _GEN_53[_stores_index_T_27[1:0] * 8+:8] : 8'h00)) | (_pick_T_179[11] ? _GEN_54[_stores_index_T_35[1:0] * 8+:8] : 8'h00)) | (_pick_T_179[10] ? _GEN_55[_stores_index_T_43[1:0] * 8+:8] : 8'h00)) | (_pick_T_179[9] ? _GEN_56[_stores_index_T_51[1:0] * 8+:8] : 8'h00)) | (_GEN_68[0] ? _GEN_57[_stores_index_T_59[1:0] * 8+:8] : 8'h00)) | (_GEN_68[1] ? _GEN_58[_stores_index_T_67[1:0] * 8+:8] : 8'h00)) | (_GEN_68[2] ? _GEN_59[_stores_index_T_75[1:0] * 8+:8] : 8'h00)) | (_GEN_68[3] ? _GEN_60[_stores_index_T_83[1:0] * 8+:8] : 8'h00)) | (_pick_T_179[4] ? _GEN_61[_stores_index_T_91[1:0] * 8+:8] : 8'h00)) | (_pick_T_179[3] ? _GEN_62[_stores_index_T_99[1:0] * 8+:8] : 8'h00)) | (_pick_T_179[2] ? _GEN_63[_stores_index_T_107[1:0] * 8+:8] : 8'h00)) | (_pick_T_179[1] ? _GEN_64[_stores_index_T_115[1:0] * 8+:8] : 8'h00)) | (_pick_T_179[0] ? _GEN_65[_stores_index_T_123[1:0] * 8+:8] : 8'h00)} : ((_bytes_hit_T_105 & ~_bytes_index_T_27[2]) & _bytes_hit_T_96[0] ? {1'h0, _GEN_46[_bytes_index_T_27[1:0] * 8+:8]} : ((_bytes_hit_T_77 & ~_bytes_index_T_19[2]) & _bytes_hit_T_68[0] ? {1'h0, _GEN_45[_bytes_index_T_19[1:0] * 8+:8]} : ((_bytes_hit_T_49 & ~_bytes_index_T_11[2]) & _bytes_hit_T_40[0] ? {1'h0, _GEN_44[_bytes_index_T_11[1:0] * 8+:8]} : ((_bytes_hit_T_21 & ~_bytes_index_T_3[2]) & _bytes_hit_T_12[0] ? {1'h0, _GEN_43[_bytes_index_T_3[1:0] * 8+:8]} : 9'h100))))) : 9'h100);
+	wire [8:0] _GEN_69 = (|hits_1 ? {1'h0, (((((((((((((((_pick_T_179[15] ? _GEN_49[_stores_index_T_3[1:0] * 8+:8] : 8'h00) | (_pick_T_179[14] ? _GEN_50[_stores_index_T_11[1:0] * 8+:8] : 8'h00)) | (_pick_T_179[13] ? _GEN_51[_stores_index_T_19[1:0] * 8+:8] : 8'h00)) | (_pick_T_179[12] ? _GEN_52[_stores_index_T_27[1:0] * 8+:8] : 8'h00)) | (_pick_T_179[11] ? _GEN_53[_stores_index_T_35[1:0] * 8+:8] : 8'h00)) | (_pick_T_179[10] ? _GEN_54[_stores_index_T_43[1:0] * 8+:8] : 8'h00)) | (_pick_T_179[9] ? _GEN_55[_stores_index_T_51[1:0] * 8+:8] : 8'h00)) | (_GEN_68[0] ? _GEN_56[_stores_index_T_59[1:0] * 8+:8] : 8'h00)) | (_GEN_68[1] ? _GEN_57[_stores_index_T_67[1:0] * 8+:8] : 8'h00)) | (_GEN_68[2] ? _GEN_58[_stores_index_T_75[1:0] * 8+:8] : 8'h00)) | (_GEN_68[3] ? _GEN_59[_stores_index_T_83[1:0] * 8+:8] : 8'h00)) | (_pick_T_179[4] ? _GEN_60[_stores_index_T_91[1:0] * 8+:8] : 8'h00)) | (_pick_T_179[3] ? _GEN_61[_stores_index_T_99[1:0] * 8+:8] : 8'h00)) | (_pick_T_179[2] ? _GEN_62[_stores_index_T_107[1:0] * 8+:8] : 8'h00)) | (_pick_T_179[1] ? _GEN_63[_stores_index_T_115[1:0] * 8+:8] : 8'h00)) | (_pick_T_179[0] ? _GEN_64[_stores_index_T_123[1:0] * 8+:8] : 8'h00)} : ((_bytes_hit_T_105 & ~_bytes_index_T_27[2]) & _bytes_hit_T_96[0] ? {1'h0, _GEN_45[_bytes_index_T_27[1:0] * 8+:8]} : ((_bytes_hit_T_77 & ~_bytes_index_T_19[2]) & _bytes_hit_T_68[0] ? {1'h0, _GEN_44[_bytes_index_T_19[1:0] * 8+:8]} : ((_bytes_hit_T_49 & ~_bytes_index_T_11[2]) & _bytes_hit_T_40[0] ? {1'h0, _GEN_43[_bytes_index_T_11[1:0] * 8+:8]} : ((_bytes_hit_T_21 & ~_bytes_index_T_3[2]) & _bytes_hit_T_12[0] ? {1'h0, _GEN_42[_bytes_index_T_3[1:0] * 8+:8]} : 9'h100)))));
+	wire [8:0] vals_1 = (_GEN_66 ? _GEN_69 : 9'h100);
 	wire [15:0] hits_2 = {(_stores_hit_T_441 & ~_stores_index_T_125[2]) & _stores_hit_T_439[0], stores_14_2_1, stores_13_2_1, stores_12_2_1, stores_11_2_1, stores_10_2_1, stores_9_2_1, stores_8_2_1, stores_7_2_1, stores_6_2_1, stores_5_2_1, stores_4_2_1, stores_3_2_1, stores_2_2_1, stores_1_2_1, stores_0_2_1};
-	wire [15:0] segment_2 = ({16 {({stores_14_2_1, stores_13_2_1, stores_12_2_1, stores_11_2_1, stores_10_2_1, stores_9_2_1, stores_8_2_1, stores_7_2_1, stores_6_2_1, stores_5_2_1, stores_4_2_1, stores_3_2_1, stores_2_2_1, stores_1_2_1, stores_0_2_1} & _GEN_47) == 15'h0000}} | wrapped) & hits_2;
-	wire [3:0] _GEN_69 = {{segment_2[5:4], segment_2[7]} & 3'h5, 1'h0} | ({segment_2[7:6], segment_2[9:8]} & 4'h5);
-	wire [15:0] _pick_T_288 = (segment_2[15] ? 16'h0001 : (segment_2[14] ? 16'h0002 : (segment_2[13] ? 16'h0004 : (segment_2[12] ? 16'h0008 : (segment_2[11] ? 16'h0010 : (segment_2[10] ? 16'h0020 : (segment_2[9] ? 16'h0040 : (_GEN_69[0] ? 16'h0080 : (_GEN_69[1] ? 16'h0100 : (_GEN_69[2] ? 16'h0200 : (_GEN_69[3] ? 16'h0400 : (segment_2[4] ? 16'h0800 : (segment_2[3] ? 16'h1000 : (segment_2[2] ? 16'h2000 : (segment_2[1] ? 16'h4000 : {segment_2[0], 15'h0000})))))))))))))));
-	wire [3:0] _GEN_70 = {{_pick_T_288[5:4], _pick_T_288[7]} & 3'h5, 1'h0} | ({_pick_T_288[7:6], _pick_T_288[9:8]} & 4'h5);
-	wire [8:0] vals_2 = (_GEN_66 ? (|hits_2 ? {1'h0, (((((((((((((((_pick_T_288[15] ? _GEN_50[_stores_index_T_5[1:0] * 8+:8] : 8'h00) | (_pick_T_288[14] ? _GEN_51[_stores_index_T_13[1:0] * 8+:8] : 8'h00)) | (_pick_T_288[13] ? _GEN_52[_stores_index_T_21[1:0] * 8+:8] : 8'h00)) | (_pick_T_288[12] ? _GEN_53[_stores_index_T_29[1:0] * 8+:8] : 8'h00)) | (_pick_T_288[11] ? _GEN_54[_stores_index_T_37[1:0] * 8+:8] : 8'h00)) | (_pick_T_288[10] ? _GEN_55[_stores_index_T_45[1:0] * 8+:8] : 8'h00)) | (_pick_T_288[9] ? _GEN_56[_stores_index_T_53[1:0] * 8+:8] : 8'h00)) | (_GEN_70[0] ? _GEN_57[_stores_index_T_61[1:0] * 8+:8] : 8'h00)) | (_GEN_70[1] ? _GEN_58[_stores_index_T_69[1:0] * 8+:8] : 8'h00)) | (_GEN_70[2] ? _GEN_59[_stores_index_T_77[1:0] * 8+:8] : 8'h00)) | (_GEN_70[3] ? _GEN_60[_stores_index_T_85[1:0] * 8+:8] : 8'h00)) | (_pick_T_288[4] ? _GEN_61[_stores_index_T_93[1:0] * 8+:8] : 8'h00)) | (_pick_T_288[3] ? _GEN_62[_stores_index_T_101[1:0] * 8+:8] : 8'h00)) | (_pick_T_288[2] ? _GEN_63[_stores_index_T_109[1:0] * 8+:8] : 8'h00)) | (_pick_T_288[1] ? _GEN_64[_stores_index_T_117[1:0] * 8+:8] : 8'h00)) | (_pick_T_288[0] ? _GEN_65[_stores_index_T_125[1:0] * 8+:8] : 8'h00)} : ((_bytes_hit_T_105 & ~_bytes_index_T_29[2]) & _bytes_hit_T_103[0] ? {1'h0, _GEN_46[_bytes_index_T_29[1:0] * 8+:8]} : ((_bytes_hit_T_77 & ~_bytes_index_T_21[2]) & _bytes_hit_T_75[0] ? {1'h0, _GEN_45[_bytes_index_T_21[1:0] * 8+:8]} : ((_bytes_hit_T_49 & ~_bytes_index_T_13[2]) & _bytes_hit_T_47[0] ? {1'h0, _GEN_44[_bytes_index_T_13[1:0] * 8+:8]} : ((_bytes_hit_T_21 & ~_bytes_index_T_5[2]) & _bytes_hit_T_19[0] ? {1'h0, _GEN_43[_bytes_index_T_5[1:0] * 8+:8]} : 9'h100))))) : 9'h100);
+	wire [15:0] segment_2 = ({16 {({stores_14_2_1, stores_13_2_1, stores_12_2_1, stores_11_2_1, stores_10_2_1, stores_9_2_1, stores_8_2_1, stores_7_2_1, stores_6_2_1, stores_5_2_1, stores_4_2_1, stores_3_2_1, stores_2_2_1, stores_1_2_1, stores_0_2_1} & _GEN_46) == 15'h0000}} | wrapped) & hits_2;
+	wire [3:0] _GEN_70 = {{segment_2[5:4], segment_2[7]} & 3'h5, 1'h0} | ({segment_2[7:6], segment_2[9:8]} & 4'h5);
+	wire [15:0] _pick_T_288 = (segment_2[15] ? 16'h0001 : (segment_2[14] ? 16'h0002 : (segment_2[13] ? 16'h0004 : (segment_2[12] ? 16'h0008 : (segment_2[11] ? 16'h0010 : (segment_2[10] ? 16'h0020 : (segment_2[9] ? 16'h0040 : (_GEN_70[0] ? 16'h0080 : (_GEN_70[1] ? 16'h0100 : (_GEN_70[2] ? 16'h0200 : (_GEN_70[3] ? 16'h0400 : (segment_2[4] ? 16'h0800 : (segment_2[3] ? 16'h1000 : (segment_2[2] ? 16'h2000 : (segment_2[1] ? 16'h4000 : {segment_2[0], 15'h0000})))))))))))))));
+	wire [3:0] _GEN_71 = {{_pick_T_288[5:4], _pick_T_288[7]} & 3'h5, 1'h0} | ({_pick_T_288[7:6], _pick_T_288[9:8]} & 4'h5);
+	wire [8:0] _GEN_72 = (|hits_2 ? {1'h0, (((((((((((((((_pick_T_288[15] ? _GEN_49[_stores_index_T_5[1:0] * 8+:8] : 8'h00) | (_pick_T_288[14] ? _GEN_50[_stores_index_T_13[1:0] * 8+:8] : 8'h00)) | (_pick_T_288[13] ? _GEN_51[_stores_index_T_21[1:0] * 8+:8] : 8'h00)) | (_pick_T_288[12] ? _GEN_52[_stores_index_T_29[1:0] * 8+:8] : 8'h00)) | (_pick_T_288[11] ? _GEN_53[_stores_index_T_37[1:0] * 8+:8] : 8'h00)) | (_pick_T_288[10] ? _GEN_54[_stores_index_T_45[1:0] * 8+:8] : 8'h00)) | (_pick_T_288[9] ? _GEN_55[_stores_index_T_53[1:0] * 8+:8] : 8'h00)) | (_GEN_71[0] ? _GEN_56[_stores_index_T_61[1:0] * 8+:8] : 8'h00)) | (_GEN_71[1] ? _GEN_57[_stores_index_T_69[1:0] * 8+:8] : 8'h00)) | (_GEN_71[2] ? _GEN_58[_stores_index_T_77[1:0] * 8+:8] : 8'h00)) | (_GEN_71[3] ? _GEN_59[_stores_index_T_85[1:0] * 8+:8] : 8'h00)) | (_pick_T_288[4] ? _GEN_60[_stores_index_T_93[1:0] * 8+:8] : 8'h00)) | (_pick_T_288[3] ? _GEN_61[_stores_index_T_101[1:0] * 8+:8] : 8'h00)) | (_pick_T_288[2] ? _GEN_62[_stores_index_T_109[1:0] * 8+:8] : 8'h00)) | (_pick_T_288[1] ? _GEN_63[_stores_index_T_117[1:0] * 8+:8] : 8'h00)) | (_pick_T_288[0] ? _GEN_64[_stores_index_T_125[1:0] * 8+:8] : 8'h00)} : ((_bytes_hit_T_105 & ~_bytes_index_T_29[2]) & _bytes_hit_T_103[0] ? {1'h0, _GEN_45[_bytes_index_T_29[1:0] * 8+:8]} : ((_bytes_hit_T_77 & ~_bytes_index_T_21[2]) & _bytes_hit_T_75[0] ? {1'h0, _GEN_44[_bytes_index_T_21[1:0] * 8+:8]} : ((_bytes_hit_T_49 & ~_bytes_index_T_13[2]) & _bytes_hit_T_47[0] ? {1'h0, _GEN_43[_bytes_index_T_13[1:0] * 8+:8]} : ((_bytes_hit_T_21 & ~_bytes_index_T_5[2]) & _bytes_hit_T_19[0] ? {1'h0, _GEN_42[_bytes_index_T_5[1:0] * 8+:8]} : 9'h100)))));
+	wire [8:0] vals_2 = (_GEN_66 ? _GEN_72 : 9'h100);
 	wire [15:0] hits_3 = {(_stores_hit_T_441 & ~_stores_index_T_127[2]) & _stores_hit_T_446[0], stores_14_3_1, stores_13_3_1, stores_12_3_1, stores_11_3_1, stores_10_3_1, stores_9_3_1, stores_8_3_1, stores_7_3_1, stores_6_3_1, stores_5_3_1, stores_4_3_1, stores_3_3_1, stores_2_3_1, stores_1_3_1, stores_0_3_1};
-	wire [15:0] segment_3 = ({16 {({stores_14_3_1, stores_13_3_1, stores_12_3_1, stores_11_3_1, stores_10_3_1, stores_9_3_1, stores_8_3_1, stores_7_3_1, stores_6_3_1, stores_5_3_1, stores_4_3_1, stores_3_3_1, stores_2_3_1, stores_1_3_1, stores_0_3_1} & _GEN_47) == 15'h0000}} | wrapped) & hits_3;
-	wire [3:0] _GEN_71 = {{segment_3[5:4], segment_3[7]} & 3'h5, 1'h0} | ({segment_3[7:6], segment_3[9:8]} & 4'h5);
-	wire [15:0] _pick_T_397 = (segment_3[15] ? 16'h0001 : (segment_3[14] ? 16'h0002 : (segment_3[13] ? 16'h0004 : (segment_3[12] ? 16'h0008 : (segment_3[11] ? 16'h0010 : (segment_3[10] ? 16'h0020 : (segment_3[9] ? 16'h0040 : (_GEN_71[0] ? 16'h0080 : (_GEN_71[1] ? 16'h0100 : (_GEN_71[2] ? 16'h0200 : (_GEN_71[3] ? 16'h0400 : (segment_3[4] ? 16'h0800 : (segment_3[3] ? 16'h1000 : (segment_3[2] ? 16'h2000 : (segment_3[1] ? 16'h4000 : {segment_3[0], 15'h0000})))))))))))))));
-	wire [3:0] _GEN_72 = {{_pick_T_397[5:4], _pick_T_397[7]} & 3'h5, 1'h0} | ({_pick_T_397[7:6], _pick_T_397[9:8]} & 4'h5);
-	wire [8:0] vals_3 = (_GEN_66 ? (|hits_3 ? {1'h0, (((((((((((((((_pick_T_397[15] ? _GEN_50[_stores_index_T_7[1:0] * 8+:8] : 8'h00) | (_pick_T_397[14] ? _GEN_51[_stores_index_T_15[1:0] * 8+:8] : 8'h00)) | (_pick_T_397[13] ? _GEN_52[_stores_index_T_23[1:0] * 8+:8] : 8'h00)) | (_pick_T_397[12] ? _GEN_53[_stores_index_T_31[1:0] * 8+:8] : 8'h00)) | (_pick_T_397[11] ? _GEN_54[_stores_index_T_39[1:0] * 8+:8] : 8'h00)) | (_pick_T_397[10] ? _GEN_55[_stores_index_T_47[1:0] * 8+:8] : 8'h00)) | (_pick_T_397[9] ? _GEN_56[_stores_index_T_55[1:0] * 8+:8] : 8'h00)) | (_GEN_72[0] ? _GEN_57[_stores_index_T_63[1:0] * 8+:8] : 8'h00)) | (_GEN_72[1] ? _GEN_58[_stores_index_T_71[1:0] * 8+:8] : 8'h00)) | (_GEN_72[2] ? _GEN_59[_stores_index_T_79[1:0] * 8+:8] : 8'h00)) | (_GEN_72[3] ? _GEN_60[_stores_index_T_87[1:0] * 8+:8] : 8'h00)) | (_pick_T_397[4] ? _GEN_61[_stores_index_T_95[1:0] * 8+:8] : 8'h00)) | (_pick_T_397[3] ? _GEN_62[_stores_index_T_103[1:0] * 8+:8] : 8'h00)) | (_pick_T_397[2] ? _GEN_63[_stores_index_T_111[1:0] * 8+:8] : 8'h00)) | (_pick_T_397[1] ? _GEN_64[_stores_index_T_119[1:0] * 8+:8] : 8'h00)) | (_pick_T_397[0] ? _GEN_65[_stores_index_T_127[1:0] * 8+:8] : 8'h00)} : ((_bytes_hit_T_105 & ~_bytes_index_T_31[2]) & _bytes_hit_T_110[0] ? {1'h0, _GEN_46[_bytes_index_T_31[1:0] * 8+:8]} : ((_bytes_hit_T_77 & ~_bytes_index_T_23[2]) & _bytes_hit_T_82[0] ? {1'h0, _GEN_45[_bytes_index_T_23[1:0] * 8+:8]} : ((_bytes_hit_T_49 & ~_bytes_index_T_15[2]) & _bytes_hit_T_54[0] ? {1'h0, _GEN_44[_bytes_index_T_15[1:0] * 8+:8]} : ((_bytes_hit_T_21 & ~_bytes_index_T_7[2]) & _bytes_hit_T_26[0] ? {1'h0, _GEN_43[_bytes_index_T_7[1:0] * 8+:8]} : 9'h100))))) : 9'h100);
-	wire [3:0] _needs_memory_T_12 = {|len[31:2] & (vals_3 == 9'h100), (len > 32'h00000002) & (vals_2 == 9'h100), |len[31:1] & (vals_1 == 9'h100), |len[2:0] & (vals_0 == 9'h100)};
-	wire _GEN_73 = |_needs_memory_T_12 | response_present;
-	wire _GEN_74 = |len[2:0] & _GEN_73;
-	wire _GEN_75 = io_squash_valid | ~start_process;
+	wire [15:0] segment_3 = ({16 {({stores_14_3_1, stores_13_3_1, stores_12_3_1, stores_11_3_1, stores_10_3_1, stores_9_3_1, stores_8_3_1, stores_7_3_1, stores_6_3_1, stores_5_3_1, stores_4_3_1, stores_3_3_1, stores_2_3_1, stores_1_3_1, stores_0_3_1} & _GEN_46) == 15'h0000}} | wrapped) & hits_3;
+	wire [3:0] _GEN_73 = {{segment_3[5:4], segment_3[7]} & 3'h5, 1'h0} | ({segment_3[7:6], segment_3[9:8]} & 4'h5);
+	wire [15:0] _pick_T_397 = (segment_3[15] ? 16'h0001 : (segment_3[14] ? 16'h0002 : (segment_3[13] ? 16'h0004 : (segment_3[12] ? 16'h0008 : (segment_3[11] ? 16'h0010 : (segment_3[10] ? 16'h0020 : (segment_3[9] ? 16'h0040 : (_GEN_73[0] ? 16'h0080 : (_GEN_73[1] ? 16'h0100 : (_GEN_73[2] ? 16'h0200 : (_GEN_73[3] ? 16'h0400 : (segment_3[4] ? 16'h0800 : (segment_3[3] ? 16'h1000 : (segment_3[2] ? 16'h2000 : (segment_3[1] ? 16'h4000 : {segment_3[0], 15'h0000})))))))))))))));
+	wire [3:0] _GEN_74 = {{_pick_T_397[5:4], _pick_T_397[7]} & 3'h5, 1'h0} | ({_pick_T_397[7:6], _pick_T_397[9:8]} & 4'h5);
+	wire [8:0] _GEN_75 = (|hits_3 ? {1'h0, (((((((((((((((_pick_T_397[15] ? _GEN_49[_stores_index_T_7[1:0] * 8+:8] : 8'h00) | (_pick_T_397[14] ? _GEN_50[_stores_index_T_15[1:0] * 8+:8] : 8'h00)) | (_pick_T_397[13] ? _GEN_51[_stores_index_T_23[1:0] * 8+:8] : 8'h00)) | (_pick_T_397[12] ? _GEN_52[_stores_index_T_31[1:0] * 8+:8] : 8'h00)) | (_pick_T_397[11] ? _GEN_53[_stores_index_T_39[1:0] * 8+:8] : 8'h00)) | (_pick_T_397[10] ? _GEN_54[_stores_index_T_47[1:0] * 8+:8] : 8'h00)) | (_pick_T_397[9] ? _GEN_55[_stores_index_T_55[1:0] * 8+:8] : 8'h00)) | (_GEN_74[0] ? _GEN_56[_stores_index_T_63[1:0] * 8+:8] : 8'h00)) | (_GEN_74[1] ? _GEN_57[_stores_index_T_71[1:0] * 8+:8] : 8'h00)) | (_GEN_74[2] ? _GEN_58[_stores_index_T_79[1:0] * 8+:8] : 8'h00)) | (_GEN_74[3] ? _GEN_59[_stores_index_T_87[1:0] * 8+:8] : 8'h00)) | (_pick_T_397[4] ? _GEN_60[_stores_index_T_95[1:0] * 8+:8] : 8'h00)) | (_pick_T_397[3] ? _GEN_61[_stores_index_T_103[1:0] * 8+:8] : 8'h00)) | (_pick_T_397[2] ? _GEN_62[_stores_index_T_111[1:0] * 8+:8] : 8'h00)) | (_pick_T_397[1] ? _GEN_63[_stores_index_T_119[1:0] * 8+:8] : 8'h00)) | (_pick_T_397[0] ? _GEN_64[_stores_index_T_127[1:0] * 8+:8] : 8'h00)} : ((_bytes_hit_T_105 & ~_bytes_index_T_31[2]) & _bytes_hit_T_110[0] ? {1'h0, _GEN_45[_bytes_index_T_31[1:0] * 8+:8]} : ((_bytes_hit_T_77 & ~_bytes_index_T_23[2]) & _bytes_hit_T_82[0] ? {1'h0, _GEN_44[_bytes_index_T_23[1:0] * 8+:8]} : ((_bytes_hit_T_49 & ~_bytes_index_T_15[2]) & _bytes_hit_T_54[0] ? {1'h0, _GEN_43[_bytes_index_T_15[1:0] * 8+:8]} : ((_bytes_hit_T_21 & ~_bytes_index_T_7[2]) & _bytes_hit_T_26[0] ? {1'h0, _GEN_42[_bytes_index_T_7[1:0] * 8+:8]} : 9'h100)))));
+	wire [8:0] vals_3 = (_GEN_66 ? _GEN_75 : 9'h100);
+	wire needs_memory = |selected_offset | (|{|len[31:2] & (vals_3 == 9'h100), (len > 32'h00000002) & (vals_2 == 9'h100), |len[31:1] & (vals_1 == 9'h100), |len[2:0] & (vals_0 == 9'h100)});
+	wire _GEN_76 = needs_memory | response_present;
+	wire _GEN_77 = |len[2:0] & _GEN_76;
+	wire _GEN_78 = io_squash_valid | ~start_process;
 	wire [5:0] _keep_T_39 = io_clear_id[5:0] - rss_3_id;
 	wire [5:0] _keep_T_28 = io_clear_id[5:0] - rss_2_id;
 	wire [5:0] _keep_T_17 = io_clear_id[5:0] - rss_1_id;
 	wire [5:0] _keep_T_6 = io_clear_id[5:0] - rss_0_id;
-	wire [5:0] _GEN_76 = io_clear_id[5:0] - load_rs_0_id;
-	wire [5:0] _GEN_77 = io_clear_id[5:0] - load_rs_1_id;
-	wire [5:0] _GEN_78 = io_clear_id[5:0] - load_rs_2_id;
-	wire [5:0] _GEN_79 = io_clear_id[5:0] - load_rs_3_id;
+	wire [5:0] _GEN_79 = io_clear_id[5:0] - load_rs_0_id;
+	wire [5:0] _GEN_80 = io_clear_id[5:0] - load_rs_1_id;
+	wire [5:0] _GEN_81 = io_clear_id[5:0] - load_rs_2_id;
+	wire [5:0] _GEN_82 = io_clear_id[5:0] - load_rs_3_id;
 	wire _load_issued_T = early & lsuIO_addr_received;
-	wire _GEN_80 = response_fire & (response_id == 2'h0);
-	wire _GEN_81 = ~_GEN_80 & load_valid_0;
-	wire _GEN_82 = ~_GEN_80 & load_discard_0;
-	wire _GEN_83 = response_fire & (response_id == 2'h1);
-	wire _GEN_84 = ~_GEN_83 & load_valid_1;
-	wire _GEN_85 = ~_GEN_83 & load_discard_1;
-	wire _GEN_86 = response_fire & (response_id == 2'h2);
-	wire _GEN_87 = ~_GEN_86 & load_valid_2;
-	wire _GEN_88 = ~_GEN_86 & load_discard_2;
-	wire _GEN_89 = response_fire & (&response_id);
-	wire _GEN_90 = ~_GEN_89 & load_valid_3;
-	wire _GEN_91 = ~_GEN_89 & load_discard_3;
-	wire _GEN_92 = (load_valid_0 & load_issued_0) & ~_GEN_80;
-	wire _GEN_93 = (load_valid_1 & load_issued_1) & ~_GEN_83;
-	wire _GEN_94 = (load_valid_2 & load_issued_2) & ~_GEN_86;
-	wire _GEN_95 = (load_valid_3 & load_issued_3) & ~_GEN_89;
-	wire [6:0] _GEN_96 = {1'h0, io_cdbs_0_id};
-	wire left_0 = io_cdbs_0_valid & (rss_0_q1 == _GEN_96);
-	wire [6:0] _GEN_97 = {1'h0, io_cdbs_1_id};
-	wire left_1 = io_cdbs_1_valid & (rss_0_q1 == _GEN_97);
-	wire [6:0] _GEN_98 = {1'h0, io_cdbs_2_id};
-	wire left_2 = io_cdbs_2_valid & (rss_0_q1 == _GEN_98);
-	wire [6:0] _GEN_99 = {1'h0, io_cdbs_3_id};
-	wire left_3 = io_cdbs_3_valid & (rss_0_q1 == _GEN_99);
-	wire [6:0] _GEN_100 = {1'h0, io_cdbs_4_id};
-	wire left_4 = io_cdbs_4_valid & (rss_0_q1 == _GEN_100);
-	wire [6:0] _GEN_101 = {1'h0, io_cdbs_5_id};
-	wire left_5 = io_cdbs_5_valid & (rss_0_q1 == _GEN_101);
-	wire right_0 = io_cdbs_0_valid & (rss_0_q2 == _GEN_96);
-	wire right_1 = io_cdbs_1_valid & (rss_0_q2 == _GEN_97);
-	wire right_2 = io_cdbs_2_valid & (rss_0_q2 == _GEN_98);
-	wire right_3 = io_cdbs_3_valid & (rss_0_q2 == _GEN_99);
-	wire right_4 = io_cdbs_4_valid & (rss_0_q2 == _GEN_100);
-	wire right_5 = io_cdbs_5_valid & (rss_0_q2 == _GEN_101);
+	wire _GEN_83 = response_fire & (response_id == 2'h0);
+	wire _GEN_84 = ~_GEN_83 & load_valid_0;
+	wire _GEN_85 = ~_GEN_83 & load_discard_0;
+	wire _GEN_86 = response_fire & (response_id == 2'h1);
+	wire _GEN_87 = ~_GEN_86 & load_valid_1;
+	wire _GEN_88 = ~_GEN_86 & load_discard_1;
+	wire _GEN_89 = response_fire & (response_id == 2'h2);
+	wire _GEN_90 = ~_GEN_89 & load_valid_2;
+	wire _GEN_91 = ~_GEN_89 & load_discard_2;
+	wire _GEN_92 = response_fire & (&response_id);
+	wire _GEN_93 = ~_GEN_92 & load_valid_3;
+	wire _GEN_94 = ~_GEN_92 & load_discard_3;
+	wire _GEN_95 = (load_valid_0 & load_issued_0) & ~_GEN_83;
+	wire _GEN_96 = (load_valid_1 & load_issued_1) & ~_GEN_86;
+	wire _GEN_97 = (load_valid_2 & load_issued_2) & ~_GEN_89;
+	wire _GEN_98 = (load_valid_3 & load_issued_3) & ~_GEN_92;
+	wire [6:0] _GEN_99 = {1'h0, io_cdbs_0_id};
+	wire left_0 = io_cdbs_0_valid & (rss_0_q1 == _GEN_99);
+	wire [6:0] _GEN_100 = {1'h0, io_cdbs_1_id};
+	wire left_1 = io_cdbs_1_valid & (rss_0_q1 == _GEN_100);
+	wire [6:0] _GEN_101 = {1'h0, io_cdbs_2_id};
+	wire left_2 = io_cdbs_2_valid & (rss_0_q1 == _GEN_101);
+	wire [6:0] _GEN_102 = {1'h0, io_cdbs_3_id};
+	wire left_3 = io_cdbs_3_valid & (rss_0_q1 == _GEN_102);
+	wire [6:0] _GEN_103 = {1'h0, io_cdbs_4_id};
+	wire left_4 = io_cdbs_4_valid & (rss_0_q1 == _GEN_103);
+	wire [6:0] _GEN_104 = {1'h0, io_cdbs_5_id};
+	wire left_5 = io_cdbs_5_valid & (rss_0_q1 == _GEN_104);
+	wire right_0 = io_cdbs_0_valid & (rss_0_q2 == _GEN_99);
+	wire right_1 = io_cdbs_1_valid & (rss_0_q2 == _GEN_100);
+	wire right_2 = io_cdbs_2_valid & (rss_0_q2 == _GEN_101);
+	wire right_3 = io_cdbs_3_valid & (rss_0_q2 == _GEN_102);
+	wire right_4 = io_cdbs_4_valid & (rss_0_q2 == _GEN_103);
+	wire right_5 = io_cdbs_5_valid & (rss_0_q2 == _GEN_104);
 	wire [1:0] _keep_T_1 = 2'h0 - l;
-	wire _GEN_102 = _keep_T_1 < _keep_T_35;
-	wire _GEN_103 = _GEN_102 & (((((left_0 | left_1) | left_2) | left_3) | left_4) | left_5);
+	wire _GEN_105 = _keep_T_1 < _keep_T_35;
+	wire _GEN_106 = _GEN_105 & (((((left_0 | left_1) | left_2) | left_3) | left_4) | left_5);
 	wire [31:0] _woken_0_v1_T_10 = (((((left_0 ? io_cdbs_0_value : 32'h00000000) | (left_1 ? io_cdbs_1_value : 32'h00000000)) | (left_2 ? io_cdbs_2_value : 32'h00000000)) | (left_3 ? io_cdbs_3_value : 32'h00000000)) | (left_4 ? io_cdbs_4_value : 32'h00000000)) | (left_5 ? io_cdbs_5_value : 32'h00000000);
-	wire _GEN_104 = _GEN_102 & (((((right_0 | right_1) | right_2) | right_3) | right_4) | right_5);
+	wire _GEN_107 = _GEN_105 & (((((right_0 | right_1) | right_2) | right_3) | right_4) | right_5);
 	wire [31:0] _woken_0_v2_T_10 = (((((right_0 ? io_cdbs_0_value : 32'h00000000) | (right_1 ? io_cdbs_1_value : 32'h00000000)) | (right_2 ? io_cdbs_2_value : 32'h00000000)) | (right_3 ? io_cdbs_3_value : 32'h00000000)) | (right_4 ? io_cdbs_4_value : 32'h00000000)) | (right_5 ? io_cdbs_5_value : 32'h00000000);
-	wire left_0_1 = io_cdbs_0_valid & (rss_1_q1 == _GEN_96);
-	wire left_1_1 = io_cdbs_1_valid & (rss_1_q1 == _GEN_97);
-	wire left_2_1 = io_cdbs_2_valid & (rss_1_q1 == _GEN_98);
-	wire left_3_1 = io_cdbs_3_valid & (rss_1_q1 == _GEN_99);
-	wire left_4_1 = io_cdbs_4_valid & (rss_1_q1 == _GEN_100);
-	wire left_5_1 = io_cdbs_5_valid & (rss_1_q1 == _GEN_101);
-	wire right_0_1 = io_cdbs_0_valid & (rss_1_q2 == _GEN_96);
-	wire right_1_1 = io_cdbs_1_valid & (rss_1_q2 == _GEN_97);
-	wire right_2_1 = io_cdbs_2_valid & (rss_1_q2 == _GEN_98);
-	wire right_3_1 = io_cdbs_3_valid & (rss_1_q2 == _GEN_99);
-	wire right_4_1 = io_cdbs_4_valid & (rss_1_q2 == _GEN_100);
-	wire right_5_1 = io_cdbs_5_valid & (rss_1_q2 == _GEN_101);
-	wire _GEN_105 = (2'h1 - l) < _keep_T_35;
-	wire _GEN_106 = _GEN_105 & (((((left_0_1 | left_1_1) | left_2_1) | left_3_1) | left_4_1) | left_5_1);
+	wire left_0_1 = io_cdbs_0_valid & (rss_1_q1 == _GEN_99);
+	wire left_1_1 = io_cdbs_1_valid & (rss_1_q1 == _GEN_100);
+	wire left_2_1 = io_cdbs_2_valid & (rss_1_q1 == _GEN_101);
+	wire left_3_1 = io_cdbs_3_valid & (rss_1_q1 == _GEN_102);
+	wire left_4_1 = io_cdbs_4_valid & (rss_1_q1 == _GEN_103);
+	wire left_5_1 = io_cdbs_5_valid & (rss_1_q1 == _GEN_104);
+	wire right_0_1 = io_cdbs_0_valid & (rss_1_q2 == _GEN_99);
+	wire right_1_1 = io_cdbs_1_valid & (rss_1_q2 == _GEN_100);
+	wire right_2_1 = io_cdbs_2_valid & (rss_1_q2 == _GEN_101);
+	wire right_3_1 = io_cdbs_3_valid & (rss_1_q2 == _GEN_102);
+	wire right_4_1 = io_cdbs_4_valid & (rss_1_q2 == _GEN_103);
+	wire right_5_1 = io_cdbs_5_valid & (rss_1_q2 == _GEN_104);
+	wire _GEN_108 = (2'h1 - l) < _keep_T_35;
+	wire _GEN_109 = _GEN_108 & (((((left_0_1 | left_1_1) | left_2_1) | left_3_1) | left_4_1) | left_5_1);
 	wire [31:0] _woken_1_v1_T_10 = (((((left_0_1 ? io_cdbs_0_value : 32'h00000000) | (left_1_1 ? io_cdbs_1_value : 32'h00000000)) | (left_2_1 ? io_cdbs_2_value : 32'h00000000)) | (left_3_1 ? io_cdbs_3_value : 32'h00000000)) | (left_4_1 ? io_cdbs_4_value : 32'h00000000)) | (left_5_1 ? io_cdbs_5_value : 32'h00000000);
-	wire _GEN_107 = _GEN_105 & (((((right_0_1 | right_1_1) | right_2_1) | right_3_1) | right_4_1) | right_5_1);
+	wire _GEN_110 = _GEN_108 & (((((right_0_1 | right_1_1) | right_2_1) | right_3_1) | right_4_1) | right_5_1);
 	wire [31:0] _woken_1_v2_T_10 = (((((right_0_1 ? io_cdbs_0_value : 32'h00000000) | (right_1_1 ? io_cdbs_1_value : 32'h00000000)) | (right_2_1 ? io_cdbs_2_value : 32'h00000000)) | (right_3_1 ? io_cdbs_3_value : 32'h00000000)) | (right_4_1 ? io_cdbs_4_value : 32'h00000000)) | (right_5_1 ? io_cdbs_5_value : 32'h00000000);
-	wire left_0_2 = io_cdbs_0_valid & (rss_2_q1 == _GEN_96);
-	wire left_1_2 = io_cdbs_1_valid & (rss_2_q1 == _GEN_97);
-	wire left_2_2 = io_cdbs_2_valid & (rss_2_q1 == _GEN_98);
-	wire left_3_2 = io_cdbs_3_valid & (rss_2_q1 == _GEN_99);
-	wire left_4_2 = io_cdbs_4_valid & (rss_2_q1 == _GEN_100);
-	wire left_5_2 = io_cdbs_5_valid & (rss_2_q1 == _GEN_101);
-	wire right_0_2 = io_cdbs_0_valid & (rss_2_q2 == _GEN_96);
-	wire right_1_2 = io_cdbs_1_valid & (rss_2_q2 == _GEN_97);
-	wire right_2_2 = io_cdbs_2_valid & (rss_2_q2 == _GEN_98);
-	wire right_3_2 = io_cdbs_3_valid & (rss_2_q2 == _GEN_99);
-	wire right_4_2 = io_cdbs_4_valid & (rss_2_q2 == _GEN_100);
-	wire right_5_2 = io_cdbs_5_valid & (rss_2_q2 == _GEN_101);
-	wire _GEN_108 = (2'h2 - l) < _keep_T_35;
-	wire _GEN_109 = _GEN_108 & (((((left_0_2 | left_1_2) | left_2_2) | left_3_2) | left_4_2) | left_5_2);
+	wire left_0_2 = io_cdbs_0_valid & (rss_2_q1 == _GEN_99);
+	wire left_1_2 = io_cdbs_1_valid & (rss_2_q1 == _GEN_100);
+	wire left_2_2 = io_cdbs_2_valid & (rss_2_q1 == _GEN_101);
+	wire left_3_2 = io_cdbs_3_valid & (rss_2_q1 == _GEN_102);
+	wire left_4_2 = io_cdbs_4_valid & (rss_2_q1 == _GEN_103);
+	wire left_5_2 = io_cdbs_5_valid & (rss_2_q1 == _GEN_104);
+	wire right_0_2 = io_cdbs_0_valid & (rss_2_q2 == _GEN_99);
+	wire right_1_2 = io_cdbs_1_valid & (rss_2_q2 == _GEN_100);
+	wire right_2_2 = io_cdbs_2_valid & (rss_2_q2 == _GEN_101);
+	wire right_3_2 = io_cdbs_3_valid & (rss_2_q2 == _GEN_102);
+	wire right_4_2 = io_cdbs_4_valid & (rss_2_q2 == _GEN_103);
+	wire right_5_2 = io_cdbs_5_valid & (rss_2_q2 == _GEN_104);
+	wire _GEN_111 = (2'h2 - l) < _keep_T_35;
+	wire _GEN_112 = _GEN_111 & (((((left_0_2 | left_1_2) | left_2_2) | left_3_2) | left_4_2) | left_5_2);
 	wire [31:0] _woken_2_v1_T_10 = (((((left_0_2 ? io_cdbs_0_value : 32'h00000000) | (left_1_2 ? io_cdbs_1_value : 32'h00000000)) | (left_2_2 ? io_cdbs_2_value : 32'h00000000)) | (left_3_2 ? io_cdbs_3_value : 32'h00000000)) | (left_4_2 ? io_cdbs_4_value : 32'h00000000)) | (left_5_2 ? io_cdbs_5_value : 32'h00000000);
-	wire _GEN_110 = _GEN_108 & (((((right_0_2 | right_1_2) | right_2_2) | right_3_2) | right_4_2) | right_5_2);
+	wire _GEN_113 = _GEN_111 & (((((right_0_2 | right_1_2) | right_2_2) | right_3_2) | right_4_2) | right_5_2);
 	wire [31:0] _woken_2_v2_T_10 = (((((right_0_2 ? io_cdbs_0_value : 32'h00000000) | (right_1_2 ? io_cdbs_1_value : 32'h00000000)) | (right_2_2 ? io_cdbs_2_value : 32'h00000000)) | (right_3_2 ? io_cdbs_3_value : 32'h00000000)) | (right_4_2 ? io_cdbs_4_value : 32'h00000000)) | (right_5_2 ? io_cdbs_5_value : 32'h00000000);
-	wire left_0_3 = io_cdbs_0_valid & (rss_3_q1 == _GEN_96);
-	wire left_1_3 = io_cdbs_1_valid & (rss_3_q1 == _GEN_97);
-	wire left_2_3 = io_cdbs_2_valid & (rss_3_q1 == _GEN_98);
-	wire left_3_3 = io_cdbs_3_valid & (rss_3_q1 == _GEN_99);
-	wire left_4_3 = io_cdbs_4_valid & (rss_3_q1 == _GEN_100);
-	wire left_5_3 = io_cdbs_5_valid & (rss_3_q1 == _GEN_101);
-	wire right_0_3 = io_cdbs_0_valid & (rss_3_q2 == _GEN_96);
-	wire right_1_3 = io_cdbs_1_valid & (rss_3_q2 == _GEN_97);
-	wire right_2_3 = io_cdbs_2_valid & (rss_3_q2 == _GEN_98);
-	wire right_3_3 = io_cdbs_3_valid & (rss_3_q2 == _GEN_99);
-	wire right_4_3 = io_cdbs_4_valid & (rss_3_q2 == _GEN_100);
-	wire right_5_3 = io_cdbs_5_valid & (rss_3_q2 == _GEN_101);
-	wire _GEN_111 = (2'h3 - l) < _keep_T_35;
-	wire _GEN_112 = _GEN_111 & (((((left_0_3 | left_1_3) | left_2_3) | left_3_3) | left_4_3) | left_5_3);
+	wire left_0_3 = io_cdbs_0_valid & (rss_3_q1 == _GEN_99);
+	wire left_1_3 = io_cdbs_1_valid & (rss_3_q1 == _GEN_100);
+	wire left_2_3 = io_cdbs_2_valid & (rss_3_q1 == _GEN_101);
+	wire left_3_3 = io_cdbs_3_valid & (rss_3_q1 == _GEN_102);
+	wire left_4_3 = io_cdbs_4_valid & (rss_3_q1 == _GEN_103);
+	wire left_5_3 = io_cdbs_5_valid & (rss_3_q1 == _GEN_104);
+	wire right_0_3 = io_cdbs_0_valid & (rss_3_q2 == _GEN_99);
+	wire right_1_3 = io_cdbs_1_valid & (rss_3_q2 == _GEN_100);
+	wire right_2_3 = io_cdbs_2_valid & (rss_3_q2 == _GEN_101);
+	wire right_3_3 = io_cdbs_3_valid & (rss_3_q2 == _GEN_102);
+	wire right_4_3 = io_cdbs_4_valid & (rss_3_q2 == _GEN_103);
+	wire right_5_3 = io_cdbs_5_valid & (rss_3_q2 == _GEN_104);
+	wire _GEN_114 = (2'h3 - l) < _keep_T_35;
+	wire _GEN_115 = _GEN_114 & (((((left_0_3 | left_1_3) | left_2_3) | left_3_3) | left_4_3) | left_5_3);
 	wire [31:0] _woken_3_v1_T_10 = (((((left_0_3 ? io_cdbs_0_value : 32'h00000000) | (left_1_3 ? io_cdbs_1_value : 32'h00000000)) | (left_2_3 ? io_cdbs_2_value : 32'h00000000)) | (left_3_3 ? io_cdbs_3_value : 32'h00000000)) | (left_4_3 ? io_cdbs_4_value : 32'h00000000)) | (left_5_3 ? io_cdbs_5_value : 32'h00000000);
-	wire _GEN_113 = _GEN_111 & (((((right_0_3 | right_1_3) | right_2_3) | right_3_3) | right_4_3) | right_5_3);
+	wire _GEN_116 = _GEN_114 & (((((right_0_3 | right_1_3) | right_2_3) | right_3_3) | right_4_3) | right_5_3);
 	wire [31:0] _woken_3_v2_T_10 = (((((right_0_3 ? io_cdbs_0_value : 32'h00000000) | (right_1_3 ? io_cdbs_1_value : 32'h00000000)) | (right_2_3 ? io_cdbs_2_value : 32'h00000000)) | (right_3_3 ? io_cdbs_3_value : 32'h00000000)) | (right_4_3 ? io_cdbs_4_value : 32'h00000000)) | (right_5_3 ? io_cdbs_5_value : 32'h00000000);
-	wire _GEN_114 = io_valid_num > 32'h00000002;
+	wire _GEN_117 = io_valid_num > 32'h00000002;
 	wire [1:0] _keep_T_11 = 2'h1 - l;
 	wire [1:0] _keep_T_22 = 2'h2 - l;
 	wire [1:0] _keep_T_33 = 2'h3 - l;
 	wire [1:0] alloc_id = (&{load_valid_3, load_valid_2, load_valid_1, load_valid_0} ? response_id : unused);
-	wire _GEN_115 = alloc_id == 2'h0;
-	wire _GEN_116 = ((start_process & |len[2:0]) & _GEN_73) & _GEN_115;
-	wire _GEN_117 = io_squash_valid | ~_GEN_116;
-	wire _GEN_118 = alloc_id == 2'h1;
-	wire _GEN_119 = ((start_process & |len[2:0]) & _GEN_73) & _GEN_118;
+	wire _GEN_118 = alloc_id == 2'h0;
+	wire _GEN_119 = ((start_process & |len[2:0]) & _GEN_76) & _GEN_118;
 	wire _GEN_120 = io_squash_valid | ~_GEN_119;
-	wire _GEN_121 = alloc_id == 2'h2;
-	wire _GEN_122 = ((start_process & |len[2:0]) & _GEN_73) & _GEN_121;
+	wire _GEN_121 = alloc_id == 2'h1;
+	wire _GEN_122 = ((start_process & |len[2:0]) & _GEN_76) & _GEN_121;
 	wire _GEN_123 = io_squash_valid | ~_GEN_122;
-	wire _GEN_124 = ((start_process & |len[2:0]) & _GEN_73) & (&alloc_id);
-	wire _GEN_125 = io_squash_valid | ~_GEN_124;
+	wire _GEN_124 = alloc_id == 2'h2;
+	wire _GEN_125 = ((start_process & |len[2:0]) & _GEN_76) & _GEN_124;
+	wire _GEN_126 = io_squash_valid | ~_GEN_125;
+	wire _GEN_127 = ((start_process & |len[2:0]) & _GEN_76) & (&alloc_id);
+	wire _GEN_128 = io_squash_valid | ~_GEN_127;
+	wire [127:0] _GEN_129 = {rss_3_v1 + {{20 {rss_3_v2[11]}}, rss_3_v2[11:0]}, rss_2_v1 + {{20 {rss_2_v2[11]}}, rss_2_v2[11:0]}, rss_1_v1 + {{20 {rss_1_v2[11]}}, rss_1_v2[11:0]}, rss_0_v1 + {{20 {rss_0_v2[11]}}, rss_0_v2[11:0]}};
+	wire _GEN_130 = (selected_offset == 2'h0) & _GEN_66;
+	wire [8:0] _load_forwarded_0_T_1 = (_GEN_130 ? _GEN_65 : 9'h100);
+	wire [8:0] _load_forwarded_1_T_1 = (_GEN_130 ? _GEN_69 : 9'h100);
+	wire [8:0] _load_forwarded_2_T_1 = (_GEN_130 ? _GEN_72 : 9'h100);
+	wire [8:0] _load_forwarded_3_T_1 = (_GEN_130 ? _GEN_75 : 9'h100);
 	always @(posedge clock) begin
 		if (reset) begin
 			l <= 2'h0;
@@ -22514,105 +22508,105 @@ module LSU (
 				l <= _l_T;
 			if (io_squash_valid) begin
 				r <= (((l + {1'h0, (_keep_T_1 < _keep_T_35) & ~_keep_T_6[5]}) + {1'h0, (_keep_T_11 < _keep_T_35) & ~_keep_T_17[5]}) + {1'h0, (_keep_T_22 < _keep_T_35) & ~_keep_T_28[5]}) + {1'h0, (_keep_T_33 < _keep_T_35) & ~_keep_T_39[5]};
-				if (_GEN_76[5]) begin
-					load_valid_0 <= _GEN_92 & load_valid_0;
-					load_issued_0 <= _GEN_92 & load_issued_0;
-					load_discard_0 <= _GEN_92;
-				end
-				else begin
-					load_valid_0 <= _GEN_81;
-					load_issued_0 <= ~_GEN_80 & load_issued_0;
-					load_discard_0 <= _GEN_82;
-				end
-				if (_GEN_77[5]) begin
-					load_valid_1 <= _GEN_93 & load_valid_1;
-					load_issued_1 <= _GEN_93 & load_issued_1;
-					load_discard_1 <= _GEN_93;
-				end
-				else begin
-					load_valid_1 <= _GEN_84;
-					load_issued_1 <= ~_GEN_83 & load_issued_1;
-					load_discard_1 <= _GEN_85;
-				end
-				if (_GEN_78[5]) begin
-					load_valid_2 <= _GEN_94 & load_valid_2;
-					load_issued_2 <= _GEN_94 & load_issued_2;
-					load_discard_2 <= _GEN_94;
-				end
-				else begin
-					load_valid_2 <= _GEN_87;
-					load_issued_2 <= ~_GEN_86 & load_issued_2;
-					load_discard_2 <= _GEN_88;
-				end
 				if (_GEN_79[5]) begin
-					load_valid_3 <= _GEN_95 & load_valid_3;
-					load_issued_3 <= _GEN_95 & load_issued_3;
-					load_discard_3 <= _GEN_95;
+					load_valid_0 <= _GEN_95 & load_valid_0;
+					load_issued_0 <= _GEN_95 & load_issued_0;
+					load_discard_0 <= _GEN_95;
 				end
 				else begin
-					load_valid_3 <= _GEN_90;
-					load_issued_3 <= ~_GEN_89 & load_issued_3;
-					load_discard_3 <= _GEN_91;
+					load_valid_0 <= _GEN_84;
+					load_issued_0 <= ~_GEN_83 & load_issued_0;
+					load_discard_0 <= _GEN_85;
+				end
+				if (_GEN_80[5]) begin
+					load_valid_1 <= _GEN_96 & load_valid_1;
+					load_issued_1 <= _GEN_96 & load_issued_1;
+					load_discard_1 <= _GEN_96;
+				end
+				else begin
+					load_valid_1 <= _GEN_87;
+					load_issued_1 <= ~_GEN_86 & load_issued_1;
+					load_discard_1 <= _GEN_88;
+				end
+				if (_GEN_81[5]) begin
+					load_valid_2 <= _GEN_97 & load_valid_2;
+					load_issued_2 <= _GEN_97 & load_issued_2;
+					load_discard_2 <= _GEN_97;
+				end
+				else begin
+					load_valid_2 <= _GEN_90;
+					load_issued_2 <= ~_GEN_89 & load_issued_2;
+					load_discard_2 <= _GEN_91;
+				end
+				if (_GEN_82[5]) begin
+					load_valid_3 <= _GEN_98 & load_valid_3;
+					load_issued_3 <= _GEN_98 & load_issued_3;
+					load_discard_3 <= _GEN_98;
+				end
+				else begin
+					load_valid_3 <= _GEN_93;
+					load_issued_3 <= ~_GEN_92 & load_issued_3;
+					load_discard_3 <= _GEN_94;
 				end
 			end
 			else begin
 				r <= r + io_valid_num[1:0];
-				load_valid_0 <= _GEN_116 | _GEN_81;
-				load_valid_1 <= _GEN_119 | _GEN_84;
-				load_valid_2 <= _GEN_122 | _GEN_87;
-				load_valid_3 <= _GEN_124 | _GEN_90;
-				if (_GEN_116)
+				load_valid_0 <= _GEN_119 | _GEN_84;
+				load_valid_1 <= _GEN_122 | _GEN_87;
+				load_valid_2 <= _GEN_125 | _GEN_90;
+				load_valid_3 <= _GEN_127 | _GEN_93;
+				if (_GEN_119)
 					load_issued_0 <= _load_issued_T;
 				else
-					load_issued_0 <= ~_GEN_80 & ((lsuIO_addr_received & (lsuIO_addr_received_id == 2'h0)) | load_issued_0);
-				if (_GEN_119)
+					load_issued_0 <= ~_GEN_83 & ((lsuIO_addr_received & (lsuIO_addr_received_id == 2'h0)) | load_issued_0);
+				if (_GEN_122)
 					load_issued_1 <= _load_issued_T;
 				else
-					load_issued_1 <= ~_GEN_83 & ((lsuIO_addr_received & (lsuIO_addr_received_id == 2'h1)) | load_issued_1);
-				if (_GEN_122)
+					load_issued_1 <= ~_GEN_86 & ((lsuIO_addr_received & (lsuIO_addr_received_id == 2'h1)) | load_issued_1);
+				if (_GEN_125)
 					load_issued_2 <= _load_issued_T;
 				else
-					load_issued_2 <= ~_GEN_86 & ((lsuIO_addr_received & (lsuIO_addr_received_id == 2'h2)) | load_issued_2);
-				if (_GEN_124)
+					load_issued_2 <= ~_GEN_89 & ((lsuIO_addr_received & (lsuIO_addr_received_id == 2'h2)) | load_issued_2);
+				if (_GEN_127)
 					load_issued_3 <= _load_issued_T;
 				else
-					load_issued_3 <= ~_GEN_89 & ((lsuIO_addr_received & (&lsuIO_addr_received_id)) | load_issued_3);
-				if (start_process & _GEN_74) begin
-					load_discard_0 <= ~(_GEN_115 | _GEN_80) & load_discard_0;
-					load_discard_1 <= ~(_GEN_118 | _GEN_83) & load_discard_1;
-					load_discard_2 <= ~(_GEN_121 | _GEN_86) & load_discard_2;
-					load_discard_3 <= ~(&alloc_id | _GEN_89) & load_discard_3;
+					load_issued_3 <= ~_GEN_92 & ((lsuIO_addr_received & (&lsuIO_addr_received_id)) | load_issued_3);
+				if (start_process & _GEN_77) begin
+					load_discard_0 <= ~(_GEN_118 | _GEN_83) & load_discard_0;
+					load_discard_1 <= ~(_GEN_121 | _GEN_86) & load_discard_1;
+					load_discard_2 <= ~(_GEN_124 | _GEN_89) & load_discard_2;
+					load_discard_3 <= ~(&alloc_id | _GEN_92) & load_discard_3;
 				end
 				else begin
-					load_discard_0 <= _GEN_82;
-					load_discard_1 <= _GEN_85;
-					load_discard_2 <= _GEN_88;
-					load_discard_3 <= _GEN_91;
+					load_discard_0 <= _GEN_85;
+					load_discard_1 <= _GEN_88;
+					load_discard_2 <= _GEN_91;
+					load_discard_3 <= _GEN_94;
 				end
 			end
-			if (_GEN_117)
-				;
-			else
-				load_local_0 <= ~(|_needs_memory_T_12);
 			if (_GEN_120)
 				;
 			else
-				load_local_1 <= ~(|_needs_memory_T_12);
+				load_local_0 <= ~needs_memory;
 			if (_GEN_123)
 				;
 			else
-				load_local_2 <= ~(|_needs_memory_T_12);
-			if (_GEN_125)
+				load_local_1 <= ~needs_memory;
+			if (_GEN_126)
 				;
 			else
-				load_local_3 <= ~(|_needs_memory_T_12);
+				load_local_2 <= ~needs_memory;
+			if (_GEN_128)
+				;
+			else
+				load_local_3 <= ~needs_memory;
 		end
 		if (start_process & ((_keep_T_1 - 2'h1) < selected_offset)) begin
 			rss_0_type_ <= rss_3_type_;
-			rss_0_v1 <= (_GEN_112 ? _woken_3_v1_T_10 : rss_3_v1);
-			rss_0_v2 <= (_GEN_113 ? _woken_3_v2_T_10 : rss_3_v2);
-			rss_0_q1 <= (_GEN_112 ? 7'h7f : rss_3_q1);
-			rss_0_q2 <= (_GEN_113 ? 7'h7f : rss_3_q2);
+			rss_0_v1 <= (_GEN_115 ? _woken_3_v1_T_10 : rss_3_v1);
+			rss_0_v2 <= (_GEN_116 ? _woken_3_v2_T_10 : rss_3_v2);
+			rss_0_q1 <= (_GEN_115 ? 7'h7f : rss_3_q1);
+			rss_0_q2 <= (_GEN_116 ? 7'h7f : rss_3_q2);
 			rss_0_dest <= rss_3_dest;
 			rss_0_id <= rss_3_id;
 		end
@@ -22625,7 +22619,7 @@ module LSU (
 			rss_0_dest <= io_rs_3_dest;
 			rss_0_id <= io_rs_3_id;
 		end
-		else if (_GEN_114 & (index_8 == 2'h0)) begin
+		else if (_GEN_117 & (index_8 == 2'h0)) begin
 			rss_0_type_ <= io_rs_2_type_;
 			rss_0_v1 <= io_rs_2_v1;
 			rss_0_v2 <= io_rs_2_v2;
@@ -22653,21 +22647,21 @@ module LSU (
 			rss_0_id <= io_rs_0_id;
 		end
 		else begin
-			if (_GEN_103) begin
+			if (_GEN_106) begin
 				rss_0_v1 <= _woken_0_v1_T_10;
 				rss_0_q1 <= 7'h7f;
 			end
-			if (_GEN_104) begin
+			if (_GEN_107) begin
 				rss_0_v2 <= _woken_0_v2_T_10;
 				rss_0_q2 <= 7'h7f;
 			end
 		end
 		if (start_process & ((_keep_T_11 - 2'h1) < selected_offset)) begin
 			rss_1_type_ <= rss_0_type_;
-			rss_1_v1 <= (_GEN_103 ? _woken_0_v1_T_10 : rss_0_v1);
-			rss_1_v2 <= (_GEN_104 ? _woken_0_v2_T_10 : rss_0_v2);
-			rss_1_q1 <= (_GEN_103 ? 7'h7f : rss_0_q1);
-			rss_1_q2 <= (_GEN_104 ? 7'h7f : rss_0_q2);
+			rss_1_v1 <= (_GEN_106 ? _woken_0_v1_T_10 : rss_0_v1);
+			rss_1_v2 <= (_GEN_107 ? _woken_0_v2_T_10 : rss_0_v2);
+			rss_1_q1 <= (_GEN_106 ? 7'h7f : rss_0_q1);
+			rss_1_q2 <= (_GEN_107 ? 7'h7f : rss_0_q2);
 			rss_1_dest <= rss_0_dest;
 			rss_1_id <= rss_0_id;
 		end
@@ -22680,7 +22674,7 @@ module LSU (
 			rss_1_dest <= io_rs_3_dest;
 			rss_1_id <= io_rs_3_id;
 		end
-		else if (_GEN_114 & (index_9 == 2'h1)) begin
+		else if (_GEN_117 & (index_9 == 2'h1)) begin
 			rss_1_type_ <= io_rs_2_type_;
 			rss_1_v1 <= io_rs_2_v1;
 			rss_1_v2 <= io_rs_2_v2;
@@ -22708,21 +22702,21 @@ module LSU (
 			rss_1_id <= io_rs_0_id;
 		end
 		else begin
-			if (_GEN_106) begin
+			if (_GEN_109) begin
 				rss_1_v1 <= _woken_1_v1_T_10;
 				rss_1_q1 <= 7'h7f;
 			end
-			if (_GEN_107) begin
+			if (_GEN_110) begin
 				rss_1_v2 <= _woken_1_v2_T_10;
 				rss_1_q2 <= 7'h7f;
 			end
 		end
 		if (start_process & ((_keep_T_22 - 2'h1) < selected_offset)) begin
 			rss_2_type_ <= rss_1_type_;
-			rss_2_v1 <= (_GEN_106 ? _woken_1_v1_T_10 : rss_1_v1);
-			rss_2_v2 <= (_GEN_107 ? _woken_1_v2_T_10 : rss_1_v2);
-			rss_2_q1 <= (_GEN_106 ? 7'h7f : rss_1_q1);
-			rss_2_q2 <= (_GEN_107 ? 7'h7f : rss_1_q2);
+			rss_2_v1 <= (_GEN_109 ? _woken_1_v1_T_10 : rss_1_v1);
+			rss_2_v2 <= (_GEN_110 ? _woken_1_v2_T_10 : rss_1_v2);
+			rss_2_q1 <= (_GEN_109 ? 7'h7f : rss_1_q1);
+			rss_2_q2 <= (_GEN_110 ? 7'h7f : rss_1_q2);
 			rss_2_dest <= rss_1_dest;
 			rss_2_id <= rss_1_id;
 		end
@@ -22735,7 +22729,7 @@ module LSU (
 			rss_2_dest <= io_rs_3_dest;
 			rss_2_id <= io_rs_3_id;
 		end
-		else if (_GEN_114 & (index_10 == 2'h2)) begin
+		else if (_GEN_117 & (index_10 == 2'h2)) begin
 			rss_2_type_ <= io_rs_2_type_;
 			rss_2_v1 <= io_rs_2_v1;
 			rss_2_v2 <= io_rs_2_v2;
@@ -22763,21 +22757,21 @@ module LSU (
 			rss_2_id <= io_rs_0_id;
 		end
 		else begin
-			if (_GEN_109) begin
+			if (_GEN_112) begin
 				rss_2_v1 <= _woken_2_v1_T_10;
 				rss_2_q1 <= 7'h7f;
 			end
-			if (_GEN_110) begin
+			if (_GEN_113) begin
 				rss_2_v2 <= _woken_2_v2_T_10;
 				rss_2_q2 <= 7'h7f;
 			end
 		end
 		if (start_process & ((_keep_T_33 - 2'h1) < selected_offset)) begin
 			rss_3_type_ <= rss_2_type_;
-			rss_3_v1 <= (_GEN_109 ? _woken_2_v1_T_10 : rss_2_v1);
-			rss_3_v2 <= (_GEN_110 ? _woken_2_v2_T_10 : rss_2_v2);
-			rss_3_q1 <= (_GEN_109 ? 7'h7f : rss_2_q1);
-			rss_3_q2 <= (_GEN_110 ? 7'h7f : rss_2_q2);
+			rss_3_v1 <= (_GEN_112 ? _woken_2_v1_T_10 : rss_2_v1);
+			rss_3_v2 <= (_GEN_113 ? _woken_2_v2_T_10 : rss_2_v2);
+			rss_3_q1 <= (_GEN_112 ? 7'h7f : rss_2_q1);
+			rss_3_q2 <= (_GEN_113 ? 7'h7f : rss_2_q2);
 			rss_3_dest <= rss_2_dest;
 			rss_3_id <= rss_2_id;
 		end
@@ -22790,7 +22784,7 @@ module LSU (
 			rss_3_dest <= io_rs_3_dest;
 			rss_3_id <= io_rs_3_id;
 		end
-		else if (_GEN_114 & (&index_11)) begin
+		else if (_GEN_117 & (&index_11)) begin
 			rss_3_type_ <= io_rs_2_type_;
 			rss_3_v1 <= io_rs_2_v1;
 			rss_3_v2 <= io_rs_2_v2;
@@ -22818,96 +22812,96 @@ module LSU (
 			rss_3_id <= io_rs_0_id;
 		end
 		else begin
-			if (_GEN_112) begin
+			if (_GEN_115) begin
 				rss_3_v1 <= _woken_3_v1_T_10;
 				rss_3_q1 <= 7'h7f;
 			end
-			if (_GEN_113) begin
+			if (_GEN_116) begin
 				rss_3_v2 <= _woken_3_v2_T_10;
 				rss_3_q2 <= 7'h7f;
 			end
 		end
-		if (_GEN_117)
+		if (_GEN_120)
 			;
 		else begin
 			load_rs_0_type_ <= temp_rs_type_;
 			load_rs_0_dest <= temp_rs_dest;
 			load_rs_0_id <= temp_rs_id;
 		end
-		if (_GEN_120)
+		if (_GEN_123)
 			;
 		else begin
 			load_rs_1_type_ <= temp_rs_type_;
 			load_rs_1_dest <= temp_rs_dest;
 			load_rs_1_id <= temp_rs_id;
 		end
-		if (_GEN_123)
+		if (_GEN_126)
 			;
 		else begin
 			load_rs_2_type_ <= temp_rs_type_;
 			load_rs_2_dest <= temp_rs_dest;
 			load_rs_2_id <= temp_rs_id;
 		end
-		if (_GEN_125)
+		if (_GEN_128)
 			;
 		else begin
 			load_rs_3_type_ <= temp_rs_type_;
 			load_rs_3_dest <= temp_rs_dest;
 			load_rs_3_id <= temp_rs_id;
 		end
-		if (_GEN_117)
-			;
-		else
-			load_addr_0 <= _GEN_41[L_index * 32+:32];
 		if (_GEN_120)
 			;
 		else
-			load_addr_1 <= _GEN_41[L_index * 32+:32];
+			load_addr_0 <= _GEN_129[L_index * 32+:32];
 		if (_GEN_123)
 			;
 		else
-			load_addr_2 <= _GEN_41[L_index * 32+:32];
-		if (_GEN_125)
+			load_addr_1 <= _GEN_129[L_index * 32+:32];
+		if (_GEN_126)
 			;
 		else
-			load_addr_3 <= _GEN_41[L_index * 32+:32];
-		if (_GEN_117)
+			load_addr_2 <= _GEN_129[L_index * 32+:32];
+		if (_GEN_128)
 			;
-		else begin
-			load_forwarded_0_0 <= vals_0;
-			load_forwarded_0_1 <= vals_1;
-			load_forwarded_0_2 <= vals_2;
-			load_forwarded_0_3 <= vals_3;
-		end
+		else
+			load_addr_3 <= _GEN_129[L_index * 32+:32];
 		if (_GEN_120)
 			;
 		else begin
-			load_forwarded_1_0 <= vals_0;
-			load_forwarded_1_1 <= vals_1;
-			load_forwarded_1_2 <= vals_2;
-			load_forwarded_1_3 <= vals_3;
+			load_forwarded_0_0 <= _load_forwarded_0_T_1;
+			load_forwarded_0_1 <= _load_forwarded_1_T_1;
+			load_forwarded_0_2 <= _load_forwarded_2_T_1;
+			load_forwarded_0_3 <= _load_forwarded_3_T_1;
 		end
 		if (_GEN_123)
 			;
 		else begin
-			load_forwarded_2_0 <= vals_0;
-			load_forwarded_2_1 <= vals_1;
-			load_forwarded_2_2 <= vals_2;
-			load_forwarded_2_3 <= vals_3;
+			load_forwarded_1_0 <= _load_forwarded_0_T_1;
+			load_forwarded_1_1 <= _load_forwarded_1_T_1;
+			load_forwarded_1_2 <= _load_forwarded_2_T_1;
+			load_forwarded_1_3 <= _load_forwarded_3_T_1;
 		end
-		if (_GEN_125)
+		if (_GEN_126)
 			;
 		else begin
-			load_forwarded_3_0 <= vals_0;
-			load_forwarded_3_1 <= vals_1;
-			load_forwarded_3_2 <= vals_2;
-			load_forwarded_3_3 <= vals_3;
+			load_forwarded_2_0 <= _load_forwarded_0_T_1;
+			load_forwarded_2_1 <= _load_forwarded_1_T_1;
+			load_forwarded_2_2 <= _load_forwarded_2_T_1;
+			load_forwarded_2_3 <= _load_forwarded_3_T_1;
+		end
+		if (_GEN_128)
+			;
+		else begin
+			load_forwarded_3_0 <= _load_forwarded_0_T_1;
+			load_forwarded_3_1 <= _load_forwarded_1_T_1;
+			load_forwarded_3_2 <= _load_forwarded_2_T_1;
+			load_forwarded_3_3 <= _load_forwarded_3_T_1;
 		end
 	end
-	assign io_out_cdb_valid = ((~io_squash_valid & start_process) & ~_GEN_74) | _GEN_27;
-	assign io_out_cdb_id = ((io_squash_valid | ~start_process) | _GEN_74 ? (_GEN_27 ? _GEN_25[response_id * 6+:6] : 6'h00) : temp_rs_id);
-	assign io_out_cdb_dest = (_GEN_75 ? _GEN_28 : (|len[2:0] ? (_GEN_73 ? _GEN_28 : temp_rs_dest) : (_GEN_15 ? _GEN_6[temp_rs_index * 32+:32] : 32'h00000000) + {{20 {temp_rs_dest[11]}}, temp_rs_dest[11:0]}));
-	assign io_out_cdb_value = (_GEN_75 ? _GEN_29 : (|len[2:0] ? (_GEN_73 ? _GEN_29 : {(temp_rs_type_ == 6'h14 ? {24 {vals_0[7]}} : (temp_rs_type_ == 6'h15 ? 24'h000000 : {(temp_rs_type_ == 6'h16 ? {16 {vals_1[7]}} : (temp_rs_type_ == 6'h17 ? 16'h0000 : {vals_3[7:0], vals_2[7:0]})), vals_1[7:0]})), vals_0[7:0]}) : (_GEN_15 ? _GEN_9[temp_rs_index * 32+:32] : 32'h00000000)));
+	assign io_out_cdb_valid = ((~io_squash_valid & start_process) & ~_GEN_77) | _GEN_27;
+	assign io_out_cdb_id = ((io_squash_valid | ~start_process) | _GEN_77 ? (_GEN_27 ? _GEN_25[response_id * 6+:6] : 6'h00) : temp_rs_id);
+	assign io_out_cdb_dest = (_GEN_78 ? _GEN_28 : (|len[2:0] ? (_GEN_76 ? _GEN_28 : temp_rs_dest) : (_GEN_15 ? _GEN_6[temp_rs_index * 32+:32] : 32'h00000000) + {{20 {temp_rs_dest[11]}}, temp_rs_dest[11:0]}));
+	assign io_out_cdb_value = (_GEN_78 ? _GEN_29 : (|len[2:0] ? (_GEN_76 ? _GEN_29 : {(temp_rs_type_ == 6'h14 ? {24 {vals_0[7]}} : (temp_rs_type_ == 6'h15 ? 24'h000000 : {(temp_rs_type_ == 6'h16 ? {16 {vals_1[7]}} : (temp_rs_type_ == 6'h17 ? 16'h0000 : {vals_3[7:0], vals_2[7:0]})), vals_1[7:0]})), vals_0[7:0]}) : (_GEN_15 ? _GEN_9[temp_rs_index * 32+:32] : 32'h00000000)));
 	assign io_out_space = {30'h00000000, 2'h3 - _keep_T_35};
 	assign lsuIO_out_valid = early | (|{request_slots_3, request_slots_2, request_slots_1, request_slots_0} & ~io_squash_valid);
 	assign lsuIO_out_id = (early ? unused : request_id);

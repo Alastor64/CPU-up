@@ -199,6 +199,37 @@ PYCODE
 
 旧版 `flat-nodch` 和 `flat-nf` 保留用于复查历史数字。二者均未提供 ABC 的 `-constr`，后者还省略了大部分逻辑优化。这些网表的时序不能代表课程预估主频。
 
+### 单独复核 300 MHz
+
+在上一步已按 2 ns 综合的同一份网表上，用原版 `timing.py` 和 `timing.tcl` 检查 300 MHz。诊断网表保留其诊断性质。要核对下方课程默认流程，只需将目录换成 `build/local-synth/opt`。此操作会创建临时子目录，用于保存复核报告，原有的 2 ns 报告保留。
+
+```bash
+python3 - <<'PYCODE'
+from pathlib import Path
+import hashlib, json, shutil, sys, tempfile
+sys.path.insert(0, "scripts")
+from timing import analyze
+
+q = Path("build/area/constrained-nodch").resolve()
+report = json.loads((q / "report.json").read_text())
+assert report["timing"]["clock_period_ns"] == 2.0
+assert report["abc_constraints"] == {"driving_cell": "INVx1_ASAP7_75t_R", "output_load_ff": 5.0}
+libs = []
+for lib in report["libraries"]:
+    path = Path(lib["path"]).resolve()
+    assert hashlib.sha256(path.read_bytes()).hexdigest() == lib["sha256"]
+    libs.append(path)
+
+out = Path(tempfile.mkdtemp(prefix="check300-", dir=q))
+(out / "mapped.v").symlink_to(q / "mapped.v")
+timing = analyze(shutil.which("sta"), out, libs, 1000 / 300, "clock")
+slack = timing["worst_setup_slack_ns"]
+print("Mode", report["mode"], "slack (ns)", slack, "reports", out)
+clocks_ok = "VIOLATED" not in (out / "clock_checks.rpt").read_text()
+raise SystemExit(0 if slack is not None and slack >= 0 and clocks_ok else 1)
+PYCODE
+```
+
 ### 课程时序检查
 
 课程的完整流程可以直接使用仓库中的 `verilog/filelist.f`。安装 OpenSTA 后运行以下命令。

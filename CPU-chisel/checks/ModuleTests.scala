@@ -245,6 +245,29 @@ object LsuTests extends App {
     d.io.cdbs(ALU_NUM).valid.poke(false.B);d.lsuIO.robs(0).ready.poke(true.B)
     d.clock.step();d.lsuIO.out_valid.expect(true.B);d.lsuIO.out_addr.expect("h1004".U)
 
+    // A younger load must not bypass the head and miss bytes that
+    // are still in the committed store buffer. Wake the head and verify
+    // that the younger load is forwarded exactly once without a read.
+    fresh()
+    d.lsuIO.store_valid(0).poke(true.B);d.lsuIO.store_addr(0).poke(0x2600.U)
+    d.lsuIO.store_value(0).poke("haabbccdd".U);d.lsuIO.store_mask(0).poke(15.U)
+    d.io.rs(0).id.poke(12.U);d.io.rs(0).q1.poke(5.S)
+    d.io.rs(1).id.poke(13.U);d.io.rs(1).v1.poke(0x2600.U)
+    d.io.valid_num.poke(2.U);d.clock.step();d.io.valid_num.poke(0.U)
+    for(_<-0 until 2){
+      d.lsuIO.out_valid.expect(false.B);d.io.out_cdb.valid.expect(false.B);d.clock.step()
+    }
+    d.io.cdbs(0).valid.poke(true.B);d.io.cdbs(0).id.poke(5.U)
+    d.io.cdbs(0).value.poke(0x2708.U);d.clock.step();d.io.cdbs(0).valid.poke(false.B)
+    d.lsuIO.out_addr.expect(0x2708.U)
+    val firstLoad=ack()
+    d.lsuIO.out_valid.expect(false.B);d.io.out_cdb.valid.expect(true.B)
+    d.io.out_cdb.id.expect(13.U);d.io.out_cdb.value.expect("haabbccdd".U)
+    d.clock.step();response(firstLoad,17)
+    d.io.out_cdb.valid.expect(true.B);d.io.out_cdb.id.expect(12.U);d.io.out_cdb.value.expect(17.U)
+    d.clock.step();d.lsuIO.addr_valid.poke(false.B);d.io.out_cdb.valid.expect(false.B)
+    d.lsuIO.out_valid.expect(false.B)
+
     // Producer 63 precedes the redirect at tag 0, while tag 1 is squashed.
     fresh();val older=pending(63,0x1000);val younger=pending(1,0x1004)
     d.io.squash_valid.poke(true.B);d.io.clear_id.poke(0.S)

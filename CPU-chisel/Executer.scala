@@ -705,10 +705,20 @@ class LSU extends Executer(memoryOrdering=true){
       !lsuIO.robs(j).ready && io.cdbs(ALU_NUM).valid &&
       io.cdbs(ALU_NUM).id===lsuIO.robs(j).id
   }).asUInt.orR
+  // Compute exact byte forwarding for the registered head in parallel
+  // with selection. A younger, disjoint load may bypass an unresolved
+  // store in the RS only if no resolved store could supply any bytes.
+  val haveData=lsuIO.store_valid.asUInt.orR || (0 until ROBWidth).map { j =>
+    val rb=lsuIO.robs(j)
+    (j.U(robBits.W)-lsuIO.l)<(lsuIO.r-lsuIO.l) && rb.ready && rb.type_ > 0.S
+  }.reduce(_||_)
   // Address generation may overlap a response. Fully forwarded results use a
   // local table entry when the single CDB port is occupied by another load.
   for(i<-0 until RSWidth){
     val candidate=woken(ringIndex(l,i.U))
+    if(i>0){
+      when(isLoad(candidate.type_) && haveData){can_issue(i):=false.B}
+    }
     when((response_present && !isLoad(candidate.type_)) ||
       (load_valid.asUInt.andR && !response_fire && isLoad(candidate.type_))){
       can_issue(i):=false.B
@@ -782,11 +792,11 @@ class LSU extends Executer(memoryOrdering=true){
       when(len=/=0.U){
         // A store can cover a byte only if its start is within three bytes
         // of L. Check the current and adjacent eight-byte blocks.
-        val page=L(31,3)
+        val page=firstAddr(31,3)
         val prevPage=page-1.U
         val nextPage=page+1.U
         def bytesFrom(addr: UInt, data: UInt, mask: UInt, active: Bool) = {
-          val delta=L(2,0)-&addr(2,0)
+          val delta=firstAddr(2,0)-&addr(2,0)
           val borrow=delta(3)
           val near=Mux(delta(2),
             Mux(borrow,addr(31,3)===page,addr(31,3)===nextPage),
@@ -814,7 +824,7 @@ class LSU extends Executer(memoryOrdering=true){
           val live=(slot.U(robBits.W)-lsuIO.l)<(lsuIO.r-lsuIO.l)
           val mask=Mux(rb.type_ === 1.S,1.U(4.W),Mux(rb.type_ === 2.S,3.U,15.U))
           bytesFrom(rb.dest.asUInt,rb.value,mask,
-            live && rb.ready && rb.type_ > 0.S && older(rb.id,temp_rs.id))
+            live && rb.ready && rb.type_ > 0.S && older(rb.id,first.id))
         }
         val wrapped=VecInit((0 until ROBWidth).map(j=>j.U<lsuIO.l)).asUInt
         for(lane<-0 until 4){
@@ -824,7 +834,9 @@ class LSU extends Executer(memoryOrdering=true){
           val pick=Reverse(PriorityEncoderOH(Reverse(segment)))
           when(hits.orR){vals(lane):=Mux1H(pick,stores.map(_(lane)._2))}
         }
-        val needs_memory=VecInit((0 until 4).map{i=>i.U<len && vals(i)===0x100.U}).asUInt.orR
+        // No forwarding source is live for a non-head load.
+        val needs_memory=selected_offset=/=0.U ||
+          VecInit((0 until 4).map{i=>i.U<len && vals(i)===0x100.U}).asUInt.orR
         when(needs_memory || response_present){
           val alloc_id=Mux(load_valid.asUInt.andR,response_id,unused)
           load_local(alloc_id):= !needs_memory
@@ -835,7 +847,9 @@ class LSU extends Executer(memoryOrdering=true){
           load_discard(alloc_id):=false.B
           load_rs(alloc_id):=temp_rs
           load_addr(alloc_id):=L
-          for(j<-0 until 4){load_forwarded(alloc_id)(j):=vals(j)}
+          for(j<-0 until 4){
+            load_forwarded(alloc_id)(j):=Mux(selected_offset===0.U,vals(j),0x100.U)
+          }
         }.otherwise{
           val forwarded_value=Cat(vals(3)(7,0),vals(2)(7,0),vals(1)(7,0),vals(0)(7,0))
           io.out_cdb.valid:=true.B
