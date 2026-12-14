@@ -2796,5 +2796,400 @@
       "course_opt": false
     },
     "met_all_targets": false
+  },
+  "discarded_issue_prewrite_2026_12_14": {
+    "scala": "2.13.12",
+    "chisel": "6.4.0",
+    "firtool": "1.62.0",
+    "verilator": "5.032",
+    "latency": 10,
+    "max_cycles": 100000000,
+    "testcases_commit": "29f980727f7d99a1842a58f34091c7579ba3fe85",
+    "instructions_source": "Unmodified official testcase metrics.json; includes final MMIO store",
+    "branch": "codex/timing-20261213",
+    "measurement_date": "2026-12-14",
+    "configuration": {
+      "issue_width": 4,
+      "retire_width": 4,
+      "rob_entries": 16,
+      "rs_entries_per_queue": 4,
+      "issuer_entries": 16,
+      "alus": 4,
+      "tag_bits": 6,
+      "pht_entries": 1024,
+      "btb_entries": 32,
+      "divider_iterations": 32
+    },
+    "cache": {
+      "icache_total_data_bytes": 4096,
+      "dcache_data_bytes": 4096,
+      "ways": 4,
+      "icache_sets_per_bank": 64,
+      "dcache_sets": 256,
+      "word_bytes": 4,
+      "replacement": "tree PLRU"
+    },
+    "baseline_commit": "e27227e73aa74b4e55e6dfba62e9bbded2820aa3",
+    "rtl_sha256": "e74772a2b67df4df2018c9de2ccd281e9b4c125b14db4ab09f4aae931081e1f1",
+    "scala_area_output_sha256": "114667ec9f87bcb70dd20eabeb5b4826217991d1afac08bbd8459bcb8f70e0ef",
+    "simulator_sha256": "89c6f5c8c8a610258d2ed4f232a6ef858b4d6206deda2a614a8715e498992105",
+    "stress_simulator_sha256": "795531ed16d7e4b81af0cdba55cb5daa09e4395b6526ad5427dbf961afc940eb",
+    "baseline_rtl_sha256": "9723fb3bef9bc68c02606ceadb3dfe0f6b9cea7c20a46ad0b9aedb0aa24bbd56",
+    "baseline_ipc_source": "joint_2026_12_14",
+    "baseline_geomean_ipc": 1.1232270920808816,
+    "geomean_ipc": 1.1232270920808816,
+    "relative_gain_percent": 0.0,
+    "cases": [
+      {
+        "case": "perf_median",
+        "dynamic_instructions": 6961,
+        "cycles": 7507,
+        "ipc": 0.9272678833089116,
+        "passed": true
+      },
+      {
+        "case": "perf_multiply",
+        "dynamic_instructions": 21722,
+        "cycles": 10585,
+        "ipc": 2.0521492678318376,
+        "passed": true
+      },
+      {
+        "case": "perf_qsort",
+        "dynamic_instructions": 139900,
+        "cycles": 144218,
+        "ipc": 0.9700592159092485,
+        "passed": true
+      },
+      {
+        "case": "perf_rsort",
+        "dynamic_instructions": 195719,
+        "cycles": 173164,
+        "ipc": 1.130252246425354,
+        "passed": true
+      },
+      {
+        "case": "perf_towers",
+        "dynamic_instructions": 5278,
+        "cycles": 5859,
+        "ipc": 0.9008363201911589,
+        "passed": true
+      },
+      {
+        "case": "perf_vvadd",
+        "dynamic_instructions": 4524,
+        "cycles": 4234,
+        "ipc": 1.0684931506849316,
+        "passed": true
+      }
+    ],
+    "validation": {
+      "correctness_passed": 17,
+      "correctness_failed": 0,
+      "correctness_excluded": [
+        "correctness_pi",
+        "correctness_qsort"
+      ],
+      "correctness_cases": [
+        {
+          "case": "correctness_add_to_100",
+          "cycles": 322,
+          "passed": true
+        },
+        {
+          "case": "correctness_array_test1",
+          "cycles": 481,
+          "passed": true
+        },
+        {
+          "case": "correctness_array_test2",
+          "cycles": 537,
+          "passed": true
+        },
+        {
+          "case": "correctness_basicopt1",
+          "cycles": 467338,
+          "passed": true
+        },
+        {
+          "case": "correctness_bulgarian",
+          "cycles": 138882,
+          "passed": true
+        },
+        {
+          "case": "correctness_expr",
+          "cycles": 589,
+          "passed": true
+        },
+        {
+          "case": "correctness_gcd",
+          "cycles": 489,
+          "passed": true
+        },
+        {
+          "case": "correctness_hanoi",
+          "cycles": 3661,
+          "passed": true
+        },
+        {
+          "case": "correctness_lvalue2",
+          "cycles": 263,
+          "passed": true
+        },
+        {
+          "case": "correctness_magic",
+          "cycles": 315561,
+          "passed": true
+        },
+        {
+          "case": "correctness_manyarguments",
+          "cycles": 259,
+          "passed": true
+        },
+        {
+          "case": "correctness_multiarray",
+          "cycles": 1571,
+          "passed": true
+        },
+        {
+          "case": "correctness_naive",
+          "cycles": 259,
+          "passed": true
+        },
+        {
+          "case": "correctness_queens",
+          "cycles": 228549,
+          "passed": true
+        },
+        {
+          "case": "correctness_statement_test",
+          "cycles": 1080,
+          "passed": true
+        },
+        {
+          "case": "correctness_superloop",
+          "cycles": 378063,
+          "passed": true
+        },
+        {
+          "case": "correctness_tak",
+          "cycles": 802509,
+          "passed": true
+        }
+      ],
+      "regression": {
+        "normal": {
+          "stress": false,
+          "environment": {},
+          "random_seeds": 20,
+          "programs": 21,
+          "checks": 6786
+        },
+        "axi": {
+          "stress": true,
+          "environment": {},
+          "random_seeds": 20,
+          "programs": 21,
+          "checks": 6786
+        },
+        "defer": {
+          "stress": true,
+          "environment": {
+            "AXI_WRITE_DEPTH": 4,
+            "AXI_B_DELAY": 1000,
+            "AXI_WRITE_ON_B": 1
+          },
+          "random_seeds": 20,
+          "programs": 21,
+          "checks": 6786
+        },
+        "single": {
+          "stress": true,
+          "environment": {
+            "AXI_READ_DEPTH": 1
+          },
+          "random_seeds": 0,
+          "programs": 1,
+          "checks": 1766
+        },
+        "mixed": {
+          "stress": true,
+          "environment": {
+            "AXI_READ_DEPTH": 1,
+            "AXI_WRITE_DEPTH": 4,
+            "AXI_B_DELAY": 1000,
+            "AXI_WRITE_ON_B": 1
+          },
+          "random_seeds": 256,
+          "programs": 257,
+          "checks": 66022
+        }
+      },
+      "module_test_reports": {
+        "ModuleTests": [
+          "add/sub/compare: 224 operand pairs",
+          "multiplier: 448 consecutive requests and flush",
+          "divider: 448 quotient/remainder results, backpressure and mid-request flush",
+          "reservation station: younger ready issue, wakeup, and 40 ring wrap rounds"
+        ],
+        "CommitterTests": [
+          "Committer: 4-wide retirement, 40 wrap rounds, CDB holes, store ACK/backpressure, branch ordering/flush, halt and x0"
+        ],
+        "LsuTests": [
+          "LSU: full-slot overlap, forwarded CDB collision, store ordering, CDB handoff, squash/drain"
+        ]
+      },
+      "matched_all_cycle_counts_against": "e27227e73aa74b4e55e6dfba62e9bbded2820aa3"
+    },
+    "area": {
+      "logic_area_um2": 25266.9213,
+      "sequential_area_um2": 6414.6168,
+      "combinational_area_um2": 18852.3045,
+      "sram_area_um2": 4643.802324,
+      "area_um2": 29910.723624,
+      "mode": "flat-nf",
+      "estimated_sram_instances": {
+        "fakeram_asap7_256x8": 16,
+        "fakeram_asap7_256x22": 4,
+        "fakeram_asap7_64x8": 64,
+        "fakeram_asap7_64x22": 16
+      },
+      "mapped_netlist_sha256": "601fcac2ed39d3b6e868fcbf1f4320a2a9c56aaf3ba0dd422ee07d8b377b815f",
+      "checked_leaf_sum": true,
+      "checked_mapped_netlist": true,
+      "standard_cells": 252611,
+      "yosys": "0.63 (70a11c6bf, Pyosys)",
+      "abc_sha256": "2ae52a9d9c7b5be5ce45acb4bea5a85f7c9b072abfd6916fb8c33159b45d4e7d",
+      "sv2v": "0.0.13",
+      "library_sha256": {
+        "asap7sc7p5t_AO_RVT_TT_nldm_211120.lib": "b1ece108c0a2acd8d01c05cee6daee2834425037b1d9aad625d6f1dd640f1940",
+        "asap7sc7p5t_INVBUF_RVT_TT_nldm_220122.lib": "a4ceb32e418e1aac8667e28fbd8e9e46baf520180be4db075598a4d7c681a56e",
+        "asap7sc7p5t_OA_RVT_TT_nldm_211120.lib": "6529c6c72465cd133dfbfb03952327ab2774bb6aa4be866d78fd7bc6c58c9f6f",
+        "asap7sc7p5t_SEQ_RVT_TT_nldm_220123.lib": "57a0b403485b99ebd676942af4673ac086b86c7c75fbdc3e5c0038501dd22ba3",
+        "asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib": "fa92e6ab1481810602811b1eea54bc016a341f11fb5188d7512c026599adf038"
+      },
+      "abc_script_change": "Direct strash; &get -n; &nf -D 2000; &put after the same flattened synthesis and dfflibmap. Diagnostic only."
+    },
+    "timing": {
+      "clock_port": "clock",
+      "clock_period_ns": 2.0,
+      "input_delay_ns": 0.2,
+      "output_delay_ns": 0.2,
+      "input_transition_ns": 0.05,
+      "clock_transition_ns": 0.05,
+      "clock_uncertainty_ns": 0.05,
+      "output_load_ff": 5.0,
+      "reset_value": 0,
+      "clock_model": "ideal",
+      "interconnect": "no_parasitics",
+      "frequency_resolution_ns": 0.001,
+      "minimum_period_ns": 23.5048828125,
+      "estimated_fmax_mhz": 42.544351655656655,
+      "worst_setup_slack_ns": -21.504858,
+      "timing_analyzed": true,
+      "opensta": "3.1.0",
+      "opensta_commit": "f89887b59600cd3a2a10c3de31bda4235d904cdf",
+      "constraints_sha256": "dc8314b75f29ef1ae483ece9d2dbbac076a4d0dd50bee6d9273f4a78c601b484",
+      "worst_path": {
+        "startpoint": "_489030_/QN",
+        "endpoint": "_503042_/D",
+        "slack_ns": -21.5,
+        "arrival_ns": 23.330000000000002,
+        "required_ns": 1.8239999999999998,
+        "largest_delays": [
+          {
+            "output_pin": "_319944_/Y",
+            "cell_type": "OAI321xp33_ASAP7_75t_R",
+            "fanout": 208,
+            "capacitance_ff": 103.7149,
+            "delay_ns": 4.8801
+          },
+          {
+            "output_pin": "_266305_/Y",
+            "cell_type": "NAND5xp2_ASAP7_75t_R",
+            "fanout": 683,
+            "capacitance_ff": 335.6976,
+            "delay_ns": 4.4292
+          },
+          {
+            "output_pin": "_321059_/Y",
+            "cell_type": "NOR2xp33_ASAP7_75t_R",
+            "fanout": 220,
+            "capacitance_ff": 117.3645,
+            "delay_ns": 1.5378
+          },
+          {
+            "output_pin": "_351174_/Y",
+            "cell_type": "NOR2xp33_ASAP7_75t_R",
+            "fanout": 160,
+            "capacitance_ff": 73.4657,
+            "delay_ns": 1.487
+          },
+          {
+            "output_pin": "_359782_/Y",
+            "cell_type": "OAI21xp33_ASAP7_75t_R",
+            "fanout": 21,
+            "capacitance_ff": 100.5588,
+            "delay_ns": 1.2236
+          }
+        ],
+        "start_and_end_reported": true,
+        "rtl_start": "cpu.cdbs_3_valid",
+        "rtl_end": "cpu.Dcache.lstIdx[4]"
+      }
+    },
+    "adopted": false,
+    "met_all_targets": false,
+    "mode": "discarded_experiment",
+    "change": "Prewrite only free issue slots, gate admission with the tail pointer, and one-hot select register file and ROB operands.",
+    "reason": "Full test cycle counts were unchanged. In flat-nf a CDB-to-D-cache path was slower than the previous worst issue path, despite smaller area."
+  },
+  "flat_nf_endpoint_sample_2026_12_14": {
+    "source_commit": "e27227e73aa74b4e55e6dfba62e9bbded2820aa3",
+    "source_measurement": "joint_2026_12_14",
+    "mapped_netlist_sha256": "645b2a3ec6da1c6aa6e7cb282c432e93b8c4e54ae21058a164d9c36650fc8ba9",
+    "clock_period_ns": 2.0,
+    "command": "report_checks -path_delay max -group_path_count 5000 -endpoint_path_count 1 -format end -digits 4",
+    "unique_violating_endpoints_returned": 5000,
+    "groups": {
+      "issue_queue": {
+        "count": 1744,
+        "worst_pin": "_502723_/D",
+        "rtl": "cpu.issuer.op_buffer_15_r2[0]",
+        "slack_ns": -20.565
+      },
+      "instruction_cache": {
+        "count": 713,
+        "worst_pin": "_522186_/D",
+        "rtl": "cpu.Icache_2.lstIdx[4]",
+        "slack_ns": -19.1304
+      },
+      "predictor": {
+        "count": 1872,
+        "worst_pin": "_506200_/D",
+        "rtl": "cpu.predictor.btb_tags_2[0]",
+        "slack_ns": -18.4507
+      },
+      "data_cache": {
+        "count": 184,
+        "worst_pin": "_522166_/D",
+        "rtl": "cpu.Dcache.lstIdx[4]",
+        "slack_ns": -18.0239
+      },
+      "lsu": {
+        "count": 358,
+        "worst_pin": "_510219_/D",
+        "rtl": "cpu.lsu.rss_2_dest[13]",
+        "slack_ns": -17.4663
+      }
+    },
+    "other_count": 129,
+    "worst_dcache_index": {
+      "start_pin": "_508154_/QN",
+      "start_rtl": "cpu.cdbs_3_valid",
+      "end_pin": "_522166_/D",
+      "end_rtl": "cpu.Dcache.lstIdx[4]",
+      "setup_slack_ns": -18.0239
+    }
   }
 }

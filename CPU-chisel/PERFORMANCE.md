@@ -46,7 +46,27 @@ OpenSTA 3.1.0 读取相同的 ASAP7 RVT TT 和 FakeRAM 库。2 ns 目标下最�
 
 来源为本次 `timing.rpt` 的第一条路径。匿名单元编号可能随工具版本或映射顺序变化。
 
-根据映射前后的触发器对应关系，路径从 `cpu.issuer.headOH[14]` 到 `cpu.issuer.op_buffer_15_r2[0]`。其中 `_294156_/Y` 的扇出为 630，单级延迟为 6.0281 ns，已超过 2 ns 的整周期预算。优先将发射队列的写数据与重定向控制分开，再缩短寄存器和 ROB 旁路的选择路径。
+根据映射前后的触发器对应关系，路径从 `cpu.issuer.headOH[14]` 到 `cpu.issuer.op_buffer_15_r2[0]`。其中 `_294156_/Y` 的扇出为 630，单级延迟为 6.0281 ns，已超过 2 ns 的整周期预算。
+
+## 2 ns 下的其他违例
+
+在 `e27227e` 的同一份诊断网表上，用 OpenSTA 的 `report_checks -path_delay max -group_path_count 5000 -endpoint_path_count 1 -format end -digits 4` 补查了 5,000 个不同终点。它们的建立裕量全部为负。下表只统计返回的终点，多条路径可以共享上游逻辑。
+
+| 模块 | 返回的终点数 | 最差建立裕量（ns） | 对应终点 |
+| --- | ---: | ---: | --- |
+| 发射队列 | 1,744 | -20.5650 | `cpu.issuer.op_buffer_15_r2[0]` |
+| I-cache | 713 | -19.1304 | `cpu.Icache_2.lstIdx[4]` |
+| 预测器 | 1,872 | -18.4507 | `cpu.predictor.btb_tags_2[0]` |
+| D-cache | 184 | -18.0239 | `cpu.Dcache.lstIdx[4]` |
+| LSU | 358 | -17.4663 | `cpu.lsu.rss_2_dest[13]` |
+
+其余 129 个终点位于取指和访存控制等逻辑。单独对 D-cache 的八个索引位检查，最慢路径由 `cpu.cdbs_3_valid` 到 `cpu.Dcache.lstIdx[4]`，建立裕量为 −18.0239 ns。
+
+## 未采用的发射队列改动
+
+实验版把译码数据预写入队尾的空槽，用队尾指针决定哪些条目生效，同时将源寄存器和 ROB 旁路读取改成独热选择。六项性能用例、17 项正确性用例以及五组附加回归的周期数与 `e27227e` 逐项相同，模块测试均通过。按相同的 `flat-nf` 流程，面积从 30,620.27 降至 29,910.72 µm²，但最小周期从 22.5654 增至 23.5049 ns，估计主频从 44.32 降至 42.54 MHz。
+
+这次最慢路径正是上述 CDB 到 D-cache 索引的路径，建立裕量为 −21.5049 ns。保留 `e27227e` 的 RTL。实验数据单独存放于 [ipc.json](measurements/ipc.json) 的 `discarded_issue_prewrite_2026_12_14` 中。
 
 ---
 
