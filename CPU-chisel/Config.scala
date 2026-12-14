@@ -29,8 +29,8 @@ object CPUConfig {
   require(storeBufferWidth >= 1)
   val ROBWidth: Int = 16
   val RSWidth: Int = 4
-  val ALU_NUM: Int = 2
-  val issuerBufferWidth: Int = 8
+  val ALU_NUM: Int = 4
+  val issuerBufferWidth: Int = 16
 
   require(isPow2(ROBWidth) && ROBWidth > issueWidth)
   require(isPow2(issuerBufferWidth) && issuerBufferWidth > issueWidth)
@@ -49,7 +49,7 @@ object CPUConfig {
   def older(a: UInt, b: UInt): Bool = (a - b)(tagBits - 1)
 
   //for Predictor
-  val PBIT: Int = 6
+  val PBIT: Int = 7
   val PSIZE: Int = (1<<PBIT)
   val HISTORY_MASK: Int = (1<<PBIT)-1
   val KBIT: Int = 3
@@ -58,8 +58,8 @@ object CPUConfig {
   require(BTB_SETS >= 2 && isPow2(BTB_SETS))
 
   //for Cache
-  val setSIZE: Int = 64
-  val setBIT: Int = log2Ceil(setSIZE)
-  require(isPow2(setSIZE))
+  val iCacheSets: Int = 64
+  val dCacheSets: Int = 256
+  require(isPow2(iCacheSets) && isPow2(dCacheSets))
   val lineNum: Int = 4
 }

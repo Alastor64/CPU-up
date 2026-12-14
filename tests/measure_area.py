@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Run the course ASAP7/FakeRAM area flow, without requiring OpenSTA.
+"""Run ASAP7/FakeRAM area accounting, optionally with OpenSTA.
 
 sv2v only normalizes SystemVerilog syntax; no CPU parameters or RTL logic are
-changed. This reports mapped cell area, not placed/routed silicon area or timing.
+changed. The optional timing check uses the same mapped cells and SRAM models.
 """
 import argparse
 import hashlib
@@ -17,6 +17,7 @@ from build import read_sources
 from fakeram import MODEL, RAM_SOURCE, prepare_memories
 from synth import quote, run_yosys
 from synth_report import area_report
+from timing import analyze
 from toolchain import executable
 
 
@@ -32,16 +33,21 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--yosys", default="yosys")
     parser.add_argument("--abc", default="yosys-abc")
+    parser.add_argument("--sta", help="Also check the mapped netlist with OpenSTA at 2 ns")
     parser.add_argument("--sv2v", default="sv2v")
     parser.add_argument("--asap7-lib", type=Path, required=True)
     parser.add_argument("--filelist", type=Path, default=ROOT / "verilog/filelist.f")
     parser.add_argument("--out", type=Path, default=ROOT / "build/area")
-    parser.add_argument("--mode", choices=("opt", "diagnose", "hierarchy", "flat-nodch"),
+    parser.add_argument("--mode", choices=("opt", "diagnose", "hierarchy", "flat-nodch", "flat-nf"),
                         default="opt", help="hierarchy preserves module boundaries without "
-                        "opt_hier. flat-nodch skips ABC choice synthesis for diagnostics only.")
+                        "opt_hier. flat-nodch skips choice synthesis. flat-nf runs a direct "
+                        "ABC mapping. Both alternative ABC scripts are diagnostic only.")
     parser.add_argument("--prepare-only", action="store_true",
                         help="Prepare elaboration, SRAM models and synth.ys for checkpointed runs")
     args = parser.parse_args()
+    if args.prepare_only and args.sta:
+        parser.error("--sta requires mapping and cannot be used with --prepare-only")
+    sta = executable(args.sta) if args.sta else None
     yosys, abc, sv2v = map(executable, (args.yosys, args.abc, args.sv2v))
     sources = [p for p in read_sources(args.filelist) if p != RAM_SOURCE]
     libs = sorted(args.asap7_lib.resolve().glob("*.lib"))
@@ -49,7 +55,9 @@ def main():
         parser.error("Exactly five course ASAP7 RVT TT libraries are required")
     out = args.out.resolve() / args.mode
     out.mkdir(parents=True, exist_ok=True)
-    for name in ("report.json", "area.json"):
+    for name in ("report.json", "area.json", "timing.json", "timing_values.json",
+                 "timing.rpt", "timing_checks.rpt", "critical_paths.json", "clock_checks.rpt",
+                 "constraints.sdc", "timing.log", "timing.tcl"):
         (out / name).unlink(missing_ok=True)
     normalized = out / "student_top.v"
     with normalized.open("w") as stream:
@@ -70,7 +78,7 @@ def main():
     all_library_args = " ".join("-liberty " + quote(p) for p in [*libs, *ram_libs])
     seq = next(p for p in libs if "_SEQ_" in p.name)
     synth_flags = {"opt": " -flatten", "diagnose": " -hieropt",
-                   "hierarchy": "", "flat-nodch": " -flatten"}
+                   "hierarchy": "", "flat-nodch": " -flatten", "flat-nf": " -flatten"}
     abc_command = "abc"
     if args.mode == "flat-nodch":
         # Yosys 0.63 liberty script with only the expensive &dch -f step omitted.
@@ -78,6 +86,9 @@ def main():
         print("Diagnostic only: flat-nodch skips &dch -f. Use opt for course area.", flush=True)
         abc_command += (" -script +strash;&get,-n;&fraig,-x;&put;scorr;dc2;dretime;"
                         "retime,-o,-D,2000;strash;&get,-n;&nf,-D,2000;&put")
+    elif args.mode == "flat-nf":
+        print("Diagnostic only: direct &nf mapping. Use opt for course results.", flush=True)
+        abc_command += " -script +strash;&get,-n;&nf,-D,2000;&put"
     commands = [
         "read_json " + quote(prepared), "read_verilog " + quote(wrappers),
         *library_reads, "hierarchy -check -top student_top",
@@ -111,7 +122,14 @@ def main():
               "tools": {"yosys": subprocess.check_output([yosys, "-V"], text=True).strip(),
                         "sv2v": subprocess.check_output([sv2v, "--version"], text=True).strip(),
                         "abc_sha256": identity(Path(abc))["sha256"]}}
-    (out / "report.json").write_text(json.dumps(report, indent=2) + "\n")
+    if sta:
+        timing = analyze(sta, out, [*libs, *ram_libs], 2.0, "clock")
+        report["timing_analyzed"] = True
+        report["timing"] = timing
+        report["tools"]["opensta"] = subprocess.check_output([sta, "-version"], text=True).strip()
+        (out / "timing.json").write_text(json.dumps(timing, indent=2, allow_nan=False) + "\n")
+        print("Estimated Fmax (MHz):", timing["estimated_fmax_mhz"])
+    (out / "report.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
     print(json.dumps({key: value for key, value in area.items()
                       if key not in ("module_tree", "sram_instances")}, indent=2))
     print(f"Report: {out / 'report.json'}")

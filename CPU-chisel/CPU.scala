@@ -198,16 +198,10 @@ class CPU extends Module{
     issuer.io.robs:=committer.io.out_robs
     issuer.io.committer_space:=committer.io.out_space
     for(i<-0 until ALU_NUM+2){issuer.io.executer_space(i):=executers(i).io.out_space}
-    for(i<-0 until 32){
-      issuer.io.reg(i):=regs(i)
-      for(lane<-0 until issueWidth){
-        when(committer.io.out_reg_valid(lane) && committer.io.out_reg_id(lane)===i.U && i.U=/=0.U){
-          // Later lanes are younger and win same-register writeback/bypass.
-          issuer.io.reg(i).value:=committer.io.out_reg_val(lane)
-          when(regs(i).prod.asUInt===committer.io.out_reg_prod(lane)){issuer.io.reg(i).prod:=(-1).S}
-        }
-      }
-    }
+    // The retiring producer is still visible in completed this cycle.
+    // Tagged reads therefore get its value through the ROB, and untagged
+    // reads can use the registered file without a second commit bypass.
+    issuer.io.reg:=regs
     decoder.io.clear_valid:=redirect
     decoder.io.valid_num:=0.U
     decoder.io.id.foreach(_:=0.U);decoder.io.opcode.foreach(_:=0.U)
@@ -254,45 +248,24 @@ class CPU extends Module{
       cache.io.store_received:=false.B;cache.io.clear_status:=false.B
     }
 
-                //handling issuer output
-                //executer input
-                val num=Wire(UInt(32.W))
-                val cnts=Wire(Vec((issueWidth+1)*(ALU_NUM+2),UInt(32.W)))
-                num:=issuer.io.out_valid
-                for (i<-0 until ALU_NUM+2){
-                    cnts(i):=0.U(32.W)
-                }
-                for (i<-0 until issueWidth){
-                    for (j<-0 until ALU_NUM+2){
-                        cnts((i+1)*(ALU_NUM+2)+j):=cnts(i*(ALU_NUM+2)+j)
-                    }
-                    when (i.U<num){
-                        val tp= Wire(UInt(32.W))
-                        tp := issuer.io.out_executer_type(i)
-                        when (tp<ALU_NUM.U){
-                            for (j<-0 until ALU_NUM)//indexing workaround 
-                            {
-                                when (j.U===tp){
-                                    alus(j).io.rs(cnts(i*(ALU_NUM+2)+j)(1,0)):=issuer.io.out_executer_RS(i)
-                                }
-                            }
-                        }.elsewhen(tp===ALU_NUM.U){
-                            lsu.io.rs(cnts(i*(ALU_NUM+2)+ALU_NUM)(1,0)):=issuer.io.out_executer_RS(i)
-                        }.otherwise{
-                            bru.io.rs(cnts(i*(ALU_NUM+2)+ALU_NUM+1)(1,0)):=issuer.io.out_executer_RS(i)
-                        }
-                        for(j<-0 until ALU_NUM+2){when(tp===j.U){cnts((i+1)*(ALU_NUM+2)+j):=cnts(i*(ALU_NUM+2)+j)+1.U}}
-                    }
-                }
-                for (i<-0 until ALU_NUM){
-                    alus(i).io.valid_num:=cnts(issueWidth*(ALU_NUM+2)+i)
-                }
-                lsu.io.valid_num:=cnts(issueWidth*(ALU_NUM+2)+ALU_NUM)
-                bru.io.valid_num:=cnts(issueWidth*(ALU_NUM+2)+ALU_NUM+1)
-                //committer input
-                committer.io.valid_num:=num
-                committer.io.in_robs:= issuer.io.out_ROB
-
+    // Route a lane to its nth slot using the number of earlier requests.
+    // The ALUs are striped across lanes and each accepts at most one here.
+    val num=issuer.io.out_valid
+    for (unit<-0 until ALU_NUM+2){
+      val targets=issuer.io.out_executer_type.map(_===unit.U)
+      val accepted=(0 until issueWidth).map(i=>i.U<num && targets(i))
+      val ports=if(unit<ALU_NUM) (issueWidth+ALU_NUM-1)/ALU_NUM else issueWidth
+      executers(unit).io.valid_num:=PopCount(accepted)
+      for(port<-0 until ports){
+        val pick=(0 until issueWidth).map{i=>
+          val offset=if(i==0) 0.U else PopCount(targets.take(i))
+          targets(i) && offset===port.U
+        }
+        executers(unit).io.rs(port):=Mux1H(pick,issuer.io.out_executer_RS)
+      }
+    }
+    committer.io.valid_num:=num
+    committer.io.in_robs:=issuer.io.out_ROB
 
     // Architectural writeback and rename must not clear a younger producer.
     for(i<-1 until 32){
@@ -728,14 +701,22 @@ class CPU extends Module{
       // Rebuild rename from surviving, unretired ROB entries in program order.
       // Same-cycle architectural writeback above is retained. In particular,
       // exclude the retiring prefix so it cannot recreate a dead producer tag.
-      for(reg<-1 until 32){regs(reg).prod:=(-1).S}
-      for(age<-0 until ROBWidth){
-        val rb=committer.io.out_robs(ringIndex(committer.io.out_l,age.U))
-        when(age.U>=committer.io.out_commit_num &&
-          age.U<(committer.io.out_r-committer.io.out_l) && !older(flush_val,rb.id) &&
-          rb.type_ === 0.S){
-          for(reg<-1 until 32){when(rb.dest===reg.S){regs(reg).prod:=rb.id.zext}}
-        }
+      // Select by physical slot. On wrap the prefix contains the younger
+      // entries. No wide ROB payload needs to rotate with the head pointer.
+      val head=committer.io.out_l
+      val entries=committer.io.out_robs
+      val keep=VecInit((0 until ROBWidth).map { slot =>
+        val rb=entries(slot)
+        val age=slot.U(robBits.W)-head
+        age>=committer.io.out_commit_num && age<(committer.io.out_r-head) &&
+          !older(flush_val,rb.id) && rb.type_ === 0.S
+      }).asUInt
+      val prefix=VecInit((0 until ROBWidth).map(j=>j.U<head)).asUInt
+      for(reg<-1 until 32){
+        val hits=keep & VecInit(entries.map(_.dest===reg.S)).asUInt
+        val wrapped=hits & prefix
+        val pick=Reverse(PriorityEncoderOH(Reverse(Mux(wrapped.orR,wrapped,hits))))
+        regs(reg).prod:=Mux(hits.orR,Mux1H(pick,entries.map(_.id)).zext,(-1).S)
       }
     }
     when(io.flush_valid){

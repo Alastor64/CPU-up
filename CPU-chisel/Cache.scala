@@ -17,7 +17,6 @@ import chisel3.util._
 import _root_.circt.stage.ChiselStage
 
 import chisel3.experimental.{ExtModule, IntParam}
-import Config.CPUConfig.setBIT
 
 class Cache(val offsetBIT: Int) extends Module{//issueWidth Icache, 1 Dcache
 //Icache offset=4bit, Dache offset=2bit, tagBIT=32-setBIT-offsetBIT
@@ -48,6 +47,8 @@ class Cache(val offsetBIT: Int) extends Module{//issueWidth Icache, 1 Dcache
 
     })
     io.out_wvalid := false.B
+    val setSIZE = if (offsetBIT == 4) iCacheSets else dCacheSets
+    val setBIT = log2Ceil(setSIZE)
     val tagBIT=32-setBIT-offsetBIT
     val n = setSIZE * lineNum
     val valid = RegInit(VecInit(Seq.fill(lineNum)(VecInit(Seq.fill(setSIZE)(false.B)))))
@@ -82,10 +83,15 @@ class Cache(val offsetBIT: Int) extends Module{//issueWidth Icache, 1 Dcache
     // One indexed write per way for valid and dirty bits.
     val valid_next=Wire(Vec(lineNum,Bool()));val valid_en=WireInit(VecInit(Seq.fill(lineNum)(false.B)))
     val dirty_next=Wire(Vec(lineNum,Bool()));val dirty_en=WireInit(VecInit(Seq.fill(lineNum)(false.B)))
-    val policy=plru(lstIdx)
+    // Decode the registered lookup index once for all metadata reads.
+    // The tag and data SRAMs still supply the payload on the same cycle.
+    val readSet=UIntToOH(lstIdx,setSIZE)
+    val hitValid=valid.map(way=>Mux1H(readSet,way))
+    val hitDirty=dirty.map(way=>Mux1H(readSet,way))
+    val policy=Mux1H(readSet,plru)
     val touch=WireDefault(false.B)
     val touchedWay=WireDefault(0.U(2.W))
-    for(i<-0 until lineNum){valid_next(i):=valid(i)(lstIdx);dirty_next(i):=dirty(i)(lstIdx)}
+    for(i<-0 until lineNum){valid_next(i):=hitValid(i);dirty_next(i):=hitDirty(i)}
     io.out_ready:=false.B
     io.out_done:=false.B;io.out_hit:=false.B;io.out_rdata:=0.U
     io.out_neednew:=waiting===1.U
@@ -114,7 +120,7 @@ class Cache(val offsetBIT: Int) extends Module{//issueWidth Icache, 1 Dcache
             flag:=0.U//0 for invalid
             missed:=true.B
             for (i<-0 until lineNum){
-                when (valid(i)(lstIdx) && tagRams(i).rdata === needTag){//cache hit, update the tree
+                when (hitValid(i) && tagRams(i).rdata === needTag){//cache hit, update the tree
                     io.out_hit:=true.B
                     flag:=(i+1).U
                     missed:=false.B
@@ -192,13 +198,13 @@ class Cache(val offsetBIT: Int) extends Module{//issueWidth Icache, 1 Dcache
     when (write_data===true.B)
     {
         val chosen = WireDefault(Cat(policy(2),Mux(policy(2),policy(1),policy(0))))
-        for(i<-(lineNum-1) to 0 by -1){when(!valid(i)(lstIdx)){chosen:=i.U}}
+        for(i<-(lineNum-1) to 0 by -1){when(!hitValid(i)){chosen:=i.U}}
         waiting:=0.U;lstLoad:=false.B;lstStore:=false.B
         touch:=true.B; touchedWay:=chosen
         completedData:=data
         io.out_done:=true.B;io.out_hit:=true.B;io.out_rdata:=data
         for(i<-0 until lineNum){
-          when(chosen===i.U && valid(i)(lstIdx) && dirty(i)(lstIdx)){
+          when(chosen===i.U && hitValid(i) && hitDirty(i)){
             // Save only the selected victim. SRAM outputs belong to the original lookup.
             pre_waddr:=Cat(Mux(missed,tagRams(i).rdata,tags(i)),lstIdx,0.U(offsetBIT.W))
             pre_wdata:=Mux(missed,dataRams(i).rdata,datas(i))

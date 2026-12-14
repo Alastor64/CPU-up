@@ -1,13 +1,13 @@
 # 本地面积综合和功能验证
 
-分支 `codex/area-20261213` 基于 `cdac9c2`。四个 I-cache bank 合计 4 KiB，D-cache 为 1 KiB。已提交的标量 RTL 同时用于仿真和综合。下列命令均在仓库根目录执行。
+分支 `codex/timing-20261213` 基于 `e5bdaa5`。I-cache 与 D-cache 各 4 KiB。仿真和综合使用同一份生成的 RTL。以下命令均在仓库根目录执行。
 
 ## 1. 代码和环境
 
 新克隆：
 
 ```bash
-git clone --branch codex/area-20261213 --recurse-submodules https://github.com/suisdavid/CPU.git
+git clone --branch codex/timing-20261213 --recurse-submodules https://github.com/suisdavid/CPU.git
 cd CPU
 ```
 
@@ -15,8 +15,8 @@ cd CPU
 
 ```bash
 git fetch origin
-git switch codex/area-20261213
-git pull --ff-only origin codex/area-20261213
+git switch codex/timing-20261213
+git pull --ff-only origin codex/timing-20261213
 git submodule update --init --recursive
 ```
 
@@ -71,7 +71,7 @@ make perf APPIMAGE= SIM=build/local/sim MAX_CYCLES=100000000 LATENCY=10 \
 
 默认集合由 `testcases/perf_*` 自动发现，包含且仅包含 `perf_median`、`perf_multiply`、`perf_qsort`、`perf_rsort`、`perf_towers` 和 `perf_vvadd`。`config.mk` 不再配置 correctness 程序作为默认 IPC benchmark。
 
-`SIM=` 复用构建好的仿真器。面积版在 `LATENCY=10`、`MAX_CYCLES=100000000` 下的六项几何平均 IPC 为 **0.9690**。测试集固定在 `29f980727f7d99a1842a58f34091c7579ba3fe85`。逐项结果见[性能记录](../CPU-chisel/PERFORMANCE.md)。
+`SIM=` 复用构建好的仿真器。使用 `LATENCY=10`、`MAX_CYCLES=100000000` 时，当前版本六项性能用例的几何平均 IPC 为 **1.12323**。测试集固定在 `29f980727f7d99a1842a58f34091c7579ba3fe85`。逐项结果见[性能记录](../CPU-chisel/PERFORMANCE.md)。
 
 只运行一个官方性能用例：
 
@@ -81,7 +81,7 @@ make perf APPIMAGE= SIM=build/local/sim Case=perf_qsort MAX_CYCLES=100000000 LAT
 
 ### 可选的内部统计
 
-以下内部统计依赖 Verilator 保留的信号名和位布局。默认的综合版可能返回 `available=0` 或无分支样本，不能将缺失的计数解释为零。旧的 `CPU_STATS` 对打包 ROB 和发射缓冲区位宽的假设也不适用于面积版。正确性检查、总周期数和 IPC 均不依赖这些统计。
+以下内部统计依赖 Verilator 保留的信号名和位布局。默认的综合版可能返回 `available=0` 或无分支样本，不能将缺失的计数解释为零。旧的 `CPU_STATS` 对打包 ROB 和发射缓冲区位宽的假设也不适用于当前版本。正确性检查、总周期数和 IPC 均不依赖这些统计。
 
 #### 条件分支方向预测准确率
 
@@ -154,7 +154,7 @@ for case_dir in testcases/correctness_*; do
 done
 ```
 
-本版 `correctness_tak` 为 994,852 周期。Verilator 5.032 与 chiseltest 6 配合时，模块测试若缺少 `__pch.h.fast` 或 `__pch.h.slow`，可在命令前加 `MAKEFLAGS='VK_PCH_I_FAST= VK_PCH_I_SLOW='`。本轮三个模块测试入口均通过。
+本版 `correctness_tak` 为 802,509 周期。Verilator 5.032 与 chiseltest 6 配合时，模块测试若缺少 `__pch.h.fast` 或 `__pch.h.slow`，可在命令前加 `MAKEFLAGS='VK_PCH_I_FAST= VK_PCH_I_SLOW='`。本轮三个模块测试入口均通过。
 
 ## 3. 整机面积
 
@@ -192,7 +192,9 @@ cmp build/area/flat-nodch/student_top.v verilog/generated/student_top.sv
 python3 -c 'import json; print(json.load(open("build/area/flat-nodch/report.json"))["area"]["area_um2"])'
 ```
 
-### 可选的时序检查
+使用 `--mode flat-nf` 会在触发器映射后直接运行 ABC 的 `strash` 和 `&nf -D 2000`，输出目录为 `build/area/flat-nf`。此模式只用于快速比较 RTL。要复现下方的诊断报告，在上述命令中将 `flat-nodch` 全部替换为 `flat-nf`。在诊断命令中增加 `--sta sta` 可调用仓库的时序分析，结果写入同目录的 `timing.json` 和 `timing.rpt`，并计入 `report.json` 的 `timing` 字段。
+
+### 课程时序检查
 
 课程的完整流程可以直接使用仓库中的 `verilog/filelist.f`。安装 OpenSTA 后运行以下命令。
 
@@ -204,7 +206,54 @@ make synth APPIMAGE= YOSYS=yosys ABC=yosys-abc STA=sta \
   | tee build/local-synth.log
 ```
 
-完成后查看 `build/local-synth/opt/report.json` 和 `timing.rpt`。本次仅核对映射面积。2 ns 是 ABC 的目标周期，实际频率仍需时序分析。
+完成后查看 `build/local-synth/opt/report.json` 和 `timing.rpt`。请读取 `timing.estimated_fmax_mhz` 判断频率是否大于 500 MHz。2 ns 只是目标周期。
+
+六项性能用例的几何平均 IPC 为 **1.12323**，扁平化诊断映射 `flat-nf` 的总面积为 **30,620.27 µm²**，OpenSTA 估计最高频率为 **44.32 MHz**。**尚未同时达标。** 本次诊断在扁平化和触发器映射后直接运行 ABC 的 `strash` 和 `&nf -D 2000`。面积与时序仅适用于这份诊断网表，课程默认 `opt` 尚未完成 ABC 的 `&dch -f`，因此还没有正式面积和主频。
+
+
+### 同时验证三项门槛
+
+以下命令使用本分支提交的单文件 RTL。在同一目录构建仿真器、运行全部六个性能用例并执行课程默认综合。它按每项的整数指令数和周期数重新计算几何平均值。任一指标未达标、报告缺失或 RTL 哈希不同都会返回非零退出码。
+
+```bash
+set -euo pipefail
+out=$(mktemp -d)
+export out
+sha256sum verilog/generated/student_top.sv > "$out/input.sha256"
+make build APPIMAGE= VERILATOR=verilator FILELIST=verilog/filelist.f BUILD="$out/sim-build" JOBS=2
+python3 scripts/testcase.py --kind perf --sim "$out/sim-build/sim" \
+  --max-cycles 100000000 --latency 10 | tee "$out/perf.txt"
+make synth APPIMAGE= YOSYS=yosys ABC=yosys-abc STA=sta \
+  ASAP7_LIB=/opt/asap7/lib FILELIST=verilog/filelist.f \
+  SYNTH_OUT="$out/synth" MODE=opt CLOCK_PERIOD_NS=2.0
+sha256sum -c "$out/input.sha256"
+python3 - <<'PY'
+from pathlib import Path
+from statistics import geometric_mean
+import json, math, os
+
+out = Path(os.environ["out"])
+rows = [s.split() for s in (out / "perf.txt").read_text().splitlines()
+        if s.startswith("perf_")]
+expected = {"perf_median", "perf_multiply", "perf_qsort", "perf_rsort",
+            "perf_towers", "perf_vvadd"}
+if len(rows) != 6 or {row[0] for row in rows} != expected:
+    raise SystemExit("需要完整的六项性能结果")
+ipc = geometric_mean(int(r[1]) / int(r[2]) for r in rows)
+report = json.loads((out / "synth/opt/report.json").read_text())
+digest = (out / "input.sha256").read_text().split()[0]
+if report["mode"] != "opt" or report["inputs"][0]["sha256"] != digest:
+    raise SystemExit("请检查综合模式和输入 RTL")
+area = report["area"]["area_um2"]
+timing = report["timing"]
+freq = timing["estimated_fmax_mhz"]
+print("IPC", ipc, "area (um^2)", area, "Fmax (MHz)", freq, "reports", out)
+ok = (timing["timing_analyzed"] and timing["clock_period_ns"] == 2.0
+      and all(v is not None and math.isfinite(v) for v in (ipc, area, freq))
+      and ipc > 1.1 and 0 < area < 36000 and freq > 500)
+raise SystemExit(0 if ok else 1)
+PY
+```
 
 ## 4. 可续跑的层次化面积流程（可选）
 
