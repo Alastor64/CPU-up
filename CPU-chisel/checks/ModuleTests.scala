@@ -119,7 +119,8 @@ object LsuTests extends App {
       d.io.cdbs.foreach{c=>c.valid.poke(false.B);c.id.poke(0.U);c.dest.poke(0.S);c.value.poke(0.U)}
       d.io.rs.foreach{r=>r.type_.poke(OP_TYPE.OP_LW);r.id.poke(0.U);r.q1.poke((-1).S);r.q2.poke((-1).S);r.v1.poke(0.U);r.v2.poke(0.U);r.dest.poke(1.S);r.is_halt.poke(false.B)}
       d.lsuIO.robs.foreach{r=>r.id.poke(0.U);r.value.poke(0.U);r.dest.poke(0.S);r.type_.poke(0.S);r.ready.poke(false.B)}
-      d.lsuIO.l.poke(0.U);d.lsuIO.r.poke(0.U)
+      d.lsuIO.l.poke(0.U);d.lsuIO.live.poke(0.U)
+      d.lsuIO.store_hint.foreach(_.poke(0.U))
       d.lsuIO.addr_valid.poke(false.B);d.lsuIO.addr_id.poke(0.U);d.lsuIO.addr_value.poke(0.U)
       d.lsuIO.addr_received.poke(false.B);d.lsuIO.addr_received_id.poke(0.U)
       d.lsuIO.store_valid.foreach(_.poke(false.B));d.lsuIO.store_addr.foreach(_.poke(0.U))
@@ -144,8 +145,9 @@ object LsuTests extends App {
     // after the load is live but younger, and must not override any byte.
     for(width<-Seq(1,2,4);delta<-(-4 to 4)++Seq(-8,8,256)){
       fresh()
-      d.lsuIO.l.poke((ROBWidth-2).U);d.lsuIO.r.poke(3.U)
+      d.lsuIO.l.poke((ROBWidth-2).U);d.lsuIO.live.poke(((3 << (ROBWidth-2)) | 7).U)
       def store(id:Int,addr:Int,n:Int,value:Long):Unit={
+        d.lsuIO.store_hint(id%ROBWidth).poke((256+(addr&255)).U)
         val rb=d.lsuIO.robs(id%ROBWidth)
         rb.id.poke(id.U);rb.type_.poke(n.S);rb.dest.poke(addr.S)
         rb.value.poke(value.U);rb.ready.poke(true.B)
@@ -163,6 +165,15 @@ object LsuTests extends App {
       d.lsuIO.out_valid.expect(false.B);d.io.out_cdb.valid.expect(true.B)
       d.io.out_cdb.id.expect(1.U);d.io.out_cdb.value.expect(expected.U)
     }
+    // A stale ready store remains in a reclaimed slot. Its tag would
+    // qualify as older, but a cleared live bit excludes it from forwarding.
+    fresh()
+    d.lsuIO.robs(0).id.poke(0.U);d.lsuIO.robs(0).type_.poke(4.S)
+    d.lsuIO.robs(0).dest.poke(0x1800.S);d.lsuIO.robs(0).ready.poke(true.B)
+    d.lsuIO.robs(0).value.poke(0x1234.U)
+    enqueue(1,0x1800)
+    d.lsuIO.out_valid.expect(true.B);d.io.out_cdb.valid.expect(false.B)
+    d.lsuIO.out_addr.expect(0x1800.U)
     // Handshake immediately after address generation, before a slot request
     // would normally appear. The accepted request must not be sent again.
     fresh();enqueue(8,0x1800);d.lsuIO.out_addr.expect(0x1800.U)
@@ -227,7 +238,7 @@ object LsuTests extends App {
 
     for((known,loadAddr,blocked)<-Seq((true,0x1004,false),(true,0x1000,true),(false,0x1004,true))){
       fresh()
-      d.lsuIO.r.poke(1.U);d.lsuIO.robs(0).id.poke(10.U);d.lsuIO.robs(0).type_.poke(4.S)
+      d.lsuIO.live.poke(1.U);d.lsuIO.robs(0).id.poke(10.U);d.lsuIO.robs(0).type_.poke(4.S)
       d.io.rs(0).type_.poke(OP_TYPE.OP_SW);d.io.rs(0).id.poke(10.U)
       d.io.rs(0).v1.poke("h1000".U);d.io.rs(0).dest.poke(0.S)
       d.io.rs(0).q1.poke((if(known)-1 else 4).S);d.io.rs(0).q2.poke(5.S)
@@ -238,13 +249,47 @@ object LsuTests extends App {
       else {d.clock.step(3);d.lsuIO.out_valid.expect(false.B)}
     }
     // Cover the store CDB/ROB handoff after the store is no longer in RS.
-    fresh();d.lsuIO.r.poke(1.U);d.lsuIO.robs(0).id.poke(10.U);d.lsuIO.robs(0).type_.poke(4.S)
+    fresh();d.lsuIO.live.poke(1.U);d.lsuIO.robs(0).id.poke(10.U);d.lsuIO.robs(0).type_.poke(4.S)
     enqueue(20,0x1004)
     d.io.cdbs(ALU_NUM).valid.poke(true.B);d.io.cdbs(ALU_NUM).id.poke(10.U)
     d.clock.step();d.lsuIO.out_valid.expect(false.B)
     d.io.cdbs(ALU_NUM).valid.poke(false.B);d.lsuIO.robs(0).ready.poke(true.B)
+    d.lsuIO.store_hint(0).poke(256.U)
     d.clock.step();d.lsuIO.out_valid.expect(true.B);d.lsuIO.out_addr.expect("h1004".U)
 
+    // A matching CDB tag alone cannot grant a lookup. Once the bypass
+    // actually supplies the store, forward overlap or read a disjoint word.
+    for(off<-Seq(0,4)){
+      fresh()
+      d.lsuIO.live.poke(1.U)
+      val rb=d.lsuIO.robs(0)
+      rb.id.poke(16.U);rb.type_.poke(4.S)
+      enqueue(17,0x1000+off)
+      val bus=d.io.cdbs(ALU_NUM)
+      bus.valid.poke(true.B);bus.id.poke(16.U);bus.dest.poke(0x1000.S)
+      bus.value.poke(0x1234.U)
+      d.lsuIO.out_valid.expect(false.B);d.io.out_cdb.valid.expect(false.B)
+      rb.ready.poke(true.B);rb.dest.poke(0x1000.S);rb.value.poke(0x1234.U)
+      d.lsuIO.out_valid.expect((off==4).B);d.io.out_cdb.valid.expect((off==0).B)
+      if(off==0)d.io.out_cdb.value.expect(0x1234.U)
+      else d.lsuIO.out_addr.expect(0x1004.U)
+    }
+    // Extreme signed offsets must not overflow during adjacent-block checks.
+    for(off<-Seq(-2048,2047);delta<-Seq(-1,1)){
+      fresh()
+      val addr=if(delta<0) 0x2000 else 0x2007
+      d.lsuIO.store_valid(0).poke(true.B)
+      d.lsuIO.store_addr(0).poke((addr+delta).U)
+      d.lsuIO.store_mask(0).poke(15.U);d.lsuIO.store_value(0).poke("h44332211".U)
+      d.io.rs(0).v2.poke((off&4095).U)
+      enqueue(23,addr-off)
+      if(!d.lsuIO.out_valid.peek().litToBoolean)d.clock.step()
+      d.lsuIO.out_addr.expect(addr.U)
+      val slot=ack()
+      response(slot,0xaabbccddL)
+      d.io.out_cdb.valid.expect(true.B)
+      d.io.out_cdb.value.expect((if(delta<0) 0xaa443322L else 0x332211ddL).U)
+    }
     // A younger load must not bypass the head and miss bytes that
     // are still in the committed store buffer. Wake the head and verify
     // that the younger load is forwarded exactly once without a read.
@@ -280,4 +325,66 @@ object LsuTests extends App {
     d.clock.step();d.lsuIO.addr_valid.poke(false.B);d.io.out_cdb.valid.expect(false.B)
   }
   println("PASS LSU: full-slot overlap, forwarded CDB collision, store ordering, CDB handoff, squash/drain")
+}
+
+object IssueTests extends App {
+  import Config.CPUConfig._
+  test(new Issuer.Issuer,Seq(VerilatorBackendAnnotation)){d=>
+    def flush(pc:Int,tag:Int):Unit={
+      d.io.clear_valid.poke(true.B);d.io.clear_pc.poke(pc.U)
+      d.io.restartTag.poke(tag.U);d.io.valid_num.poke(0.U)
+      d.io.out_valid.expect(0.U);d.clock.step();d.io.clear_valid.poke(false.B)
+      d.io.out_space.expect((issuerBufferWidth-1).U)
+    }
+    def feed(lane:Int,pc:Int,op:OP_TYPE.Type,dst:Int,a:Int,b:Int):Unit={
+      val x=d.io.cur_op(lane)
+      d.io.id(lane).poke(pc.U);d.io.predictor_result(lane).poke(0.U)
+      x.type_.poke(op);x.rd.poke(dst.U);x.r1.poke(a.U);x.r2.poke(b.U);x.id.poke(0.U)
+    }
+    d.io.executer_space.foreach(_.poke((RSWidth-1).U))
+    d.io.committer_space.poke((ROBWidth-1).U)
+    d.io.reg.foreach{r=>r.value.poke(0.U);r.prod.poke((-1).S)}
+    d.io.robs.foreach{r=>
+      r.ready.poke(false.B);r.id.poke(0.U);r.type_.poke(0.S);r.dest.poke(0.S);r.value.poke(0.U)
+    }
+    flush(0x100,62)
+    feed(0,0x100,OP_TYPE.OP_ADDI,5,0,10)
+    feed(1,0x104,OP_TYPE.OP_ADD,5,5,5)
+    feed(2,0x108,OP_TYPE.OP_SW,0,0,5)
+    feed(3,0x10c,OP_TYPE.OP_JALR,1,5,3)
+    d.io.valid_num.poke(4.U);d.clock.step();d.io.valid_num.poke(0.U)
+    d.io.out_valid.expect(3.U);d.io.out_prod(5).expect(63.S)
+    d.io.out_executer_RS(1).q1.expect(62.S);d.io.out_executer_RS(1).q2.expect(62.S)
+    d.io.out_executer_RS(2).q2.expect(63.S);d.io.out_ROB(2).id.expect(0.U)
+    d.io.out_jalr_valid.expect(false.B);d.clock.step()
+    d.io.reg(5).prod.poke(63.S);d.io.out_valid.expect(0.U)
+    val owner=d.io.robs(ROBWidth-1)
+    owner.id.poke(63.U);owner.ready.poke(true.B);owner.value.poke(0x200.U)
+    d.io.out_valid.expect(1.U);d.io.out_jalr_target.expect(0x202.U)
+    d.io.out_pc_val_changed.expect(true.B);d.io.out_new_pc_val.expect(0x202.U)
+    d.clock.step();d.io.out_valid.expect(0.U)
+    // Vary both packet size and available ROB space through tag wrap.
+    flush(0x400,0)
+    var fetched=0
+    var issued=0
+    val rnd=new scala.util.Random(500)
+    for(cycle<-0 until 240){
+      val size=fetched-issued
+      val room=rnd.nextInt(issueWidth+1)
+      val incoming=math.min(issuerBufferWidth-1-size,rnd.nextInt(issueWidth+1))
+      val count=math.min(size,room)
+      d.io.out_space.expect((issuerBufferWidth-1-size).U)
+      d.io.committer_space.poke(room.U);d.io.valid_num.poke(incoming.U)
+      for(i<-0 until incoming){feed(i,0x400+4*(fetched+i),OP_TYPE.OP_ADDI,1,0,fetched+i)}
+      d.io.out_valid.expect(count.U);d.io.out_pc_val_changed.expect(false.B)
+      for(i<-0 until count){
+        d.io.out_ROB(i).id.expect(((issued+i)&((1<<tagBits)-1)).U)
+        d.io.out_executer_RS(i).v2.expect((issued+i).U)
+      }
+      d.clock.step();fetched+=incoming;issued+=count
+    }
+    flush(0x800,7)
+    d.io.out_valid.expect(0.U)
+  }
+  println("PASS issue: same-group RAW/WAW, wrapped tags, JALR, 240 buffered issue cycles and flush")
 }

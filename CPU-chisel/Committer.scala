@@ -45,6 +45,8 @@ class Committer extends Module{
     val out_r = Output(UInt(robBits.W))
     val out_space = Output(UInt(32.W))
     val out_robs= Output(Vec(ROBWidth,new ROB))
+    val out_store_hint=Output(Vec(ROBWidth,UInt(9.W)))
+    val out_live=Output(UInt(ROBWidth.W))
     val out_stores=Output(Vec(ROBWidth,new ROB))
 
     val out_halt=Output(Bool())
@@ -72,6 +74,9 @@ class Committer extends Module{
   robs:=completed
   // Mispredictions redirect at writeback, but still train/retire in ROB order.
   val recovered = RegInit(VecInit(Seq.fill(ROBWidth)(false.B)))
+  // Mirror the circular live window so consumers need no pointer subtraction.
+  val live=RegInit(VecInit(Seq.fill(ROBWidth)(false.B)))
+  io.out_live:=live.asUInt
   val recovery_index = WireDefault(l)
   io.out_l:=l
   io.out_r:=r
@@ -83,6 +88,10 @@ class Committer extends Module{
   // Store address and data only come from the LSU. Forward that port
   // directly so cache lookups never depend on the general writeback mux.
   io.out_stores:=robs
+  // Keep the low address check independent of the wide store bypass.
+  for(j<-0 until ROBWidth){
+    io.out_store_hint(j):=Cat(robs(j).ready,robs(j).dest(7,0))
+  }
   val mem=io.cdbs(ALU_NUM)
   for(j<-0 until ROBWidth){
     when(mem.valid && mem.id===robs(j).id && !robs(j).ready && robs(j).type_ > 0.S){
@@ -124,14 +133,14 @@ class Committer extends Module{
     l:=0.U
     r:=0.U
     waiting:=false.B
-    for(i<-0 until ROBWidth){robs(i).ready:=false.B;recovered(i):=false.B}
+    for(i<-0 until ROBWidth){robs(i).ready:=false.B;recovered(i):=false.B;live(i):=false.B}
   }.otherwise{
     // A live tag names exactly one operation, hence at most one CDB.
     // Select the payload in parallel with the slot liveness check.
     for(j<-0 until ROBWidth){
       val hits=io.cdbs.map(c=>c.valid && c.id===robs(j).id)
       val reply=Mux1H(hits,io.cdbs)
-      when((j.U(robBits.W)-l)<(r-l) && !robs(j).ready && hits.reduce(_||_)){
+      when(live(j) && !robs(j).ready && hits.reduce(_||_)){
         completed(j).ready:=true.B
         // The BRU only returns the misprediction bit. Keep it separate
         // from store addresses, which may have the same bits as -2.
@@ -186,11 +195,12 @@ class Committer extends Module{
                 io.out_predictor_res :=  rb.value
             }
         }
-        when(retired(i)){robs(index).ready:=false.B}
+        when(retired(i)){robs(index).ready:=false.B;live(index):=false.B}
     }
     for (i<-0 until issueWidth)//receiving ROBs
     {
-      when (i.U<io.valid_num){
+      when (i.U<io.valid_num && !io.out_flush){
+        live(ringIndex(r,i.U)):=true.B
         robs(ringIndex(r,i.U)):=io.in_robs(i)
         recovered(ringIndex(r,i.U)):=false.B
       }
@@ -206,7 +216,7 @@ class Committer extends Module{
       val rb=robs(j)
       val fromBru=branch.valid && branch.dest===(-2).S &&
         branch.id===rb.id && branch.value(0)
-      (j.U(robBits.W)-l)<(r-l) && rb.type_ < 0.S && !recovered(j) &&
+      live(j) && rb.type_ < 0.S && !recovered(j) &&
         Mux(rb.ready,rb.value(0),fromBru)
     }).asUInt
     val upper=missed & VecInit((0 until ROBWidth).map(j=>j.U>=l)).asUInt
@@ -222,7 +232,8 @@ class Committer extends Module{
       recovered(recovery_index):=true.B
       for(index<-0 until ROBWidth){
         val age=index.U(robBits.W)-l
-        when(age<(r-l) && age>(recovery_index-l)){
+        when(live(index) && age>(recovery_index-l)){
+          live(index):=false.B
           robs(index).ready:=false.B
           recovered(index):=false.B
         }

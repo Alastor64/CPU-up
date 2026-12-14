@@ -5,6 +5,7 @@ Usage: python3 tests/regression.py --sim build/sim [--seeds 20]
 For randomized independent AXI stalls use --sim build-stress/sim.
 """
 import argparse
+import os
 import random
 import re
 import subprocess
@@ -338,18 +339,87 @@ def random_program(seed):
     for reg in range(26): p.check(reg,regs[reg])
     return p
 
+def memory_program(seed):
+    """Stress partial forwarding, dirty replacements and wrong-path stores."""
+    rng = random.Random(500 + seed)
+    p = Program()
+    base = 0x780000
+    state = {}
+    # Eight regions share the same set indices in the four-way D-cache.
+    for region in range(8):
+        start = base + 4096 * region
+        p.li(12 + region, start)
+        words = [rng.getrandbits(32) for _ in range(12)]
+        for index, word in enumerate(words):
+            state[start + 4 * index] = word
+        p.emit_data(start, *words)
+    p.li(29, 47)
+
+    def load(region, off, dst):
+        p.emit(i(3, dst, 2, 12 + region, off))
+        expected[dst] = state[base + 4096 * region + off]
+
+    def store(region, off, value, width):
+        addr = base + 4096 * region + off
+        shift = rng.randrange(4 // width) * width
+        mask = ((1 << (8 * width)) - 1) << (8 * shift)
+        state[addr] = (state[addr] & ~mask) | ((value << (8 * shift)) & mask)
+        p.emit(st({1: 0, 2: 1, 4: 2}[width], 12 + region, 5, off + shift))
+
+    for _ in range(56):
+        expected = {}
+        region = rng.randrange(8)
+        off = 4 * rng.randrange(8)
+        value = rng.getrandbits(32)
+        p.li(5, value)
+        if rng.randrange(2):
+            p.emit(r(21, 5, 5, 29, 1))
+        load(region, off, 6)
+        if rng.randrange(2):
+            load(region, off + 8, 7)
+        store(region, off + 8, value, rng.choice((1, 2, 4)))
+        load(region, off + 8, 8)
+        if rng.randrange(2):
+            p.emit(branch(0, 29, 29, 8), st(2, 12 + region, 0, off + 8))
+        for j in range(4):
+            alias = (region + j + 1) % 8
+            if rng.randrange(2):
+                store(alias, off + 8, value, rng.choice((1, 2, 4)))
+            else:
+                load(alias, off + 8, 22 + j)
+        load(region, off + 8, 9)
+        store(region, off, value, 1)
+        load(region, off, 10)
+        for reg, want in expected.items():
+            p.check(reg, want)
+    return p
+
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--sim',type=Path,default=Path('build/sim'))
     ap.add_argument('--seeds',type=int,default=20)
     ap.add_argument('--stress',action='store_true',help='pass distinct AXI random seeds to the stress harness')
+    ap.add_argument('--memory', action='store_true',
+                    help='run only memory/branch cases, varying AXI depths and B delays with --stress')
     args=ap.parse_args()
-    cases=[('directed',directed())]+[(f'random-{seed}',random_program(seed)) for seed in range(args.seeds)]
+    if args.memory:
+        if args.seeds <= 0:
+            ap.error('--memory requires a positive seed count')
+        cases = [(f'memory-{seed}', memory_program(seed)) for seed in range(args.seeds)]
+    else:
+        cases=[('directed',directed())]+[(f'random-{seed}',random_program(seed)) for seed in range(args.seeds)]
     checks=0
     for bus_seed,(name,p) in enumerate(cases,1):
         image=p.finish()
+        env = None
+        if args.memory and args.stress:
+            seed = bus_seed - 1
+            bus_seed = 1000 + seed
+            env = dict(os.environ, AXI_READ_DEPTH=str((1, 2, 4, 8)[seed % 4]),
+                       AXI_WRITE_DEPTH='4', AXI_B_DELAY=str((1, 40, 1000)[seed % 3]),
+                       AXI_WRITE_ON_B='1')
         command=[str(args.sim.resolve())] + ([str(bus_seed)] if args.stress else [])
-        run=subprocess.run(command,input=image,text=True,capture_output=True)
+        run=subprocess.run(command,input=image,text=True,capture_output=True,env=env)
         if run.returncode or run.stdout.strip()!=str(SUCCESS):
             out=Path('build/regression-failure'); out.mkdir(parents=True,exist_ok=True)
             (out/f'{name}.in').write_text(image)
