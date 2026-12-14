@@ -1,8 +1,8 @@
 benchmark                  instructions       cycles        IPC
-perf_median                        6961        15262     0.4561
-perf_multiply                     21722        16661     1.3038
-perf_qsort                       139900       289805     0.4827
-perf_rsort                       195719       462631     0.4231
-perf_towers                        5278         8149     0.6477
-perf_vvadd                         4524        11413     0.3964
-GEOMEAN                                                  0.5610
+perf_median                        6961        14057     0.4952
+perf_multiply                     21722        15089     1.4396
+perf_qsort                       139900       272399     0.5136
+perf_rsort                       195719       462370     0.4233
+perf_towers                        5278         8013     0.6587
+perf_vvadd                         4524        11299     0.4004
+GEOMEAN                                                  0.5869
